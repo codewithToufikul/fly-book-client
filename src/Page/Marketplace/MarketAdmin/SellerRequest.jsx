@@ -110,11 +110,11 @@ const SellerRequest = () => {
                   <div className="flex items-center gap-3">
                     <img
                       src={req.userInfo?.profileImage}
-                      alt={req.userInfo?.name || "Profile"}
+                      alt={typeof req.userInfo?.name === 'string' ? req.userInfo.name : 'Profile'}
                       className="w-10 h-10 rounded-full object-cover"
                     />
                     <div>
-                      <p className="font-medium">{req.userInfo?.name}</p>
+                      <p className="font-medium">{typeof req.userInfo?.name === 'string' ? req.userInfo.name : 'N/A'}</p>
                       <p className="text-sm text-gray-500">
                         {req.userInfo?.email}
                       </p>
@@ -133,13 +133,12 @@ const SellerRequest = () => {
                 {/* Status */}
                 <td className="p-3 border align-top">
                   <span
-                    className={`px-3 py-1 rounded-full text-sm capitalize ${
-                      req.status === "pending"
+                    className={`px-3 py-1 rounded-full text-sm capitalize ${req.status === "pending"
                         ? "bg-yellow-100 text-yellow-700"
                         : req.status === "approved"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-red-100 text-red-700"
-                    }`}
+                          ? "bg-green-100 text-green-700"
+                          : "bg-red-100 text-red-700"
+                      }`}
                   >
                     {req.status}
                   </span>
@@ -242,11 +241,11 @@ const SellerRequest = () => {
               <div className="flex items-center gap-4 mb-6">
                 <img
                   src={selectedReq.userInfo?.profileImage}
-                  alt={selectedReq.userInfo?.name || "Profile"}
+                  alt={typeof selectedReq.userInfo?.name === 'string' ? selectedReq.userInfo.name : 'Profile'}
                   className="w-14 h-14 rounded-full object-cover ring-2 ring-teal-200"
                 />
                 <div>
-                  <p className="font-semibold">{selectedReq.userInfo?.name}</p>
+                  <p className="font-semibold">{typeof selectedReq.userInfo?.name === 'string' ? selectedReq.userInfo.name : 'N/A'}</p>
                   <p className="text-sm text-gray-600">
                     {selectedReq.userInfo?.email} • {selectedReq.userInfo?.phone}
                   </p>

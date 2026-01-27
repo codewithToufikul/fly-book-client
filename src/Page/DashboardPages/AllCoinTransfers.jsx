@@ -53,7 +53,7 @@ const AllCoinTransfers = () => {
                             <div className="flex items-center gap-1.5">
                                 <Coins className="w-4 h-4 text-indigo-600" />
                                 <span className="text-lg font-black text-gray-900">
-                                    {transfers.reduce((acc, curr) => acc + (curr.amount || 0), 0).toLocaleString()}
+                                    {transfers.reduce((acc, curr) => acc + (curr.amount || 0), 0).toLocaleString()} Points
                                 </span>
                             </div>
                         </div>

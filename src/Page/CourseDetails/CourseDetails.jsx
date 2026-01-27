@@ -1,16 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router";
 
-// Mock Navbar and DownNav components for demonstration
-const Navbar = () => (
-  <div className="fixed top-0 left-0 right-0 bg-white shadow-sm z-40 h-16 flex items-center px-4">
-    <div className="text-xl font-bold text-blue-600">LearnHub</div>
-  </div>
-);
-
-const DownNav = () => (
-  <div className="h-12 bg-gray-50"></div>
-);
+import Navbar from "../../Components/Navbar/Navbar";
+import DownNav from "../../Components/DownNav/DownNav";
 
 function CourseDetails() {
   const [loading, setLoading] = useState(true);
@@ -27,48 +19,13 @@ function CourseDetails() {
   useEffect(() => {
     const fetchCourse = async () => {
       try {
-        // Mock data for demonstration
-        const mockCourse = {
-          title: "Complete Web Development Bootcamp",
-          description: "Master modern web development with this comprehensive course covering HTML, CSS, JavaScript, React, Node.js, and more. Build real-world projects and launch your career as a full-stack developer.",
-          instructorName: "Dr. Sarah Johnson",
-          instructorEmail: "sarah.johnson@example.com",
-          instructorBio: "10+ years of teaching experience with 50,000+ students worldwide",
-          categories: "Web Development",
-          level: "Intermediate",
-          thumbnail: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80",
-          rating: 4.8,
-          totalStudents: 15234,
-          lastUpdated: "January 2025",
-          videos: [
-            {
-              videoTitle: "Introduction to Web Development",
-              videoDescription: "Get started with the fundamentals of web development and understand what you'll learn in this course.",
-              videoDuration: "12:45",
-              videoType: "youtube",
-              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
-            },
-            {
-              videoTitle: "HTML Basics and Structure",
-              videoDescription: "Learn the building blocks of the web with HTML5 and semantic markup.",
-              videoDuration: "18:30",
-              videoType: "youtube",
-              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
-            },
-            {
-              videoTitle: "CSS Styling Fundamentals",
-              videoDescription: "Master CSS to create beautiful and responsive designs.",
-              videoDuration: "22:15",
-              videoType: "youtube",
-              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
-            }
-          ]
-        };
-        
-        setTimeout(() => {
-          setCourse(mockCourse);
-          setLoading(false);
-        }, 1000);
+        const res = await fetch(`https://fly-book-server-lzu4.onrender.com/api/courses/${courseId}`);
+        if (!res.ok) {
+          throw new Error("Failed to fetch course details");
+        }
+        const data = await res.json();
+        setCourse(data);
+        setLoading(false);
       } catch (err) {
         setError(err.message);
         setLoading(false);
@@ -87,8 +44,12 @@ function CourseDetails() {
 
   const extractYouTubeId = (url) => {
     if (typeof url !== 'string') return null;
-    const match = url.match(/embed\/([^?]+)/);
-    return match ? match[1] : null;
+
+    // Regular YouTube URL
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+    const match = url.match(regExp);
+
+    return (match && match[2].length === 11) ? match[2] : null;
   };
 
   const renderVideo = (video) => {
@@ -269,25 +230,22 @@ function CourseDetails() {
                       {course.videos?.slice(0, 3).map((video, index) => (
                         <div
                           key={index}
-                          className={`p-4 border-b cursor-pointer transition-all duration-200 hover:bg-blue-50 ${
-                            currentVideoIndex === index ? 'bg-blue-50 border-l-4 border-l-blue-600' : ''
-                          }`}
+                          className={`p-4 border-b cursor-pointer transition-all duration-200 hover:bg-blue-50 ${currentVideoIndex === index ? 'bg-blue-50 border-l-4 border-l-blue-600' : ''
+                            }`}
                           onClick={() => handleVideoSelect(index)}
                         >
                           <div className="flex items-start space-x-3">
                             <div className="flex-shrink-0">
-                              <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${
-                                currentVideoIndex === index
+                              <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${currentVideoIndex === index
                                   ? 'bg-blue-600 text-white shadow-md'
                                   : 'bg-gray-100 text-gray-600'
-                              }`}>
+                                }`}>
                                 {index + 1}
                               </div>
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h4 className={`text-sm font-semibold line-clamp-2 mb-1 ${
-                                currentVideoIndex === index ? 'text-blue-900' : 'text-gray-900'
-                              }`}>
+                              <h4 className={`text-sm font-semibold line-clamp-2 mb-1 ${currentVideoIndex === index ? 'text-blue-900' : 'text-gray-900'
+                                }`}>
                                 {video.videoTitle}
                               </h4>
                               <span className="text-xs text-gray-500 flex items-center">
@@ -317,21 +275,19 @@ function CourseDetails() {
             <div className="flex">
               <button
                 onClick={() => setActiveTab('overview')}
-                className={`flex-1 py-4 px-4 text-sm font-semibold border-b-2 transition-all ${
-                  activeTab === 'overview'
+                className={`flex-1 py-4 px-4 text-sm font-semibold border-b-2 transition-all ${activeTab === 'overview'
                     ? 'border-blue-600 text-blue-600 bg-blue-50/50'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                }`}
+                  }`}
               >
                 Overview
               </button>
               <button
                 onClick={() => setActiveTab('content')}
-                className={`flex-1 py-4 px-4 text-sm font-semibold border-b-2 transition-all ${
-                  activeTab === 'content'
+                className={`flex-1 py-4 px-4 text-sm font-semibold border-b-2 transition-all ${activeTab === 'content'
                     ? 'border-blue-600 text-blue-600 bg-blue-50/50'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                }`}
+                  }`}
               >
                 <div className="flex items-center justify-center space-x-2">
                   <span>Content</span>
@@ -346,7 +302,7 @@ function CourseDetails() {
           {/* Mobile Playlist Overlay */}
           {showPlaylist && (
             <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 lg:hidden" onClick={() => setShowPlaylist(false)}>
-              <div 
+              <div
                 className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl max-h-[75vh] overflow-hidden shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
@@ -368,25 +324,22 @@ function CourseDetails() {
                   {course.videos?.map((video, index) => (
                     <div
                       key={index}
-                      className={`p-4 border-b cursor-pointer transition-all active:scale-[0.98] ${
-                        currentVideoIndex === index ? 'bg-blue-50 border-l-4 border-l-blue-600' : 'hover:bg-gray-50'
-                      }`}
+                      className={`p-4 border-b cursor-pointer transition-all active:scale-[0.98] ${currentVideoIndex === index ? 'bg-blue-50 border-l-4 border-l-blue-600' : 'hover:bg-gray-50'
+                        }`}
                       onClick={() => handleVideoSelect(index)}
                     >
                       <div className="flex items-start space-x-3">
                         <div className="flex-shrink-0">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow-sm ${
-                            currentVideoIndex === index
+                          <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow-sm ${currentVideoIndex === index
                               ? 'bg-blue-600 text-white'
                               : 'bg-gray-100 text-gray-600'
-                          }`}>
+                            }`}>
                             {index + 1}
                           </div>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h4 className={`text-sm font-semibold mb-1 ${
-                            currentVideoIndex === index ? 'text-blue-900' : 'text-gray-900'
-                          }`}>
+                          <h4 className={`text-sm font-semibold mb-1 ${currentVideoIndex === index ? 'text-blue-900' : 'text-gray-900'
+                            }`}>
                             {video.videoTitle}
                           </h4>
                           <p className="text-xs text-gray-500 line-clamp-2 mb-2">
@@ -505,13 +458,12 @@ function CourseDetails() {
 
                     {/* Enroll Button */}
                     <div className="sticky bottom-0 bg-white p-4 border-t shadow-lg rounded-t-xl -mx-4">
-                      <button 
+                      <button
                         onClick={() => setIsEnrolled(!isEnrolled)}
-                        className={`w-full font-bold py-4 rounded-xl transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 ${
-                          isEnrolled 
+                        className={`w-full font-bold py-4 rounded-xl transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 ${isEnrolled
                             ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                             : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white'
-                        }`}
+                          }`}
                       >
                         {isEnrolled ? '✓ Enrolled - Continue Learning' : 'Enroll Now'}
                       </button>
@@ -531,27 +483,24 @@ function CourseDetails() {
                       {course.videos?.map((video, index) => (
                         <div
                           key={index}
-                          className={`p-4 border-b cursor-pointer transition-all active:scale-[0.98] ${
-                            currentVideoIndex === index 
-                              ? 'bg-blue-50 border-l-4 border-l-blue-600' 
+                          className={`p-4 border-b cursor-pointer transition-all active:scale-[0.98] ${currentVideoIndex === index
+                              ? 'bg-blue-50 border-l-4 border-l-blue-600'
                               : 'hover:bg-gray-50'
-                          }`}
+                            }`}
                           onClick={() => handleVideoSelect(index)}
                         >
                           <div className="flex items-start space-x-3">
                             <div className="flex-shrink-0">
-                              <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow-sm ${
-                                currentVideoIndex === index
+                              <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow-sm ${currentVideoIndex === index
                                   ? 'bg-blue-600 text-white'
                                   : 'bg-gray-100 text-gray-600'
-                              }`}>
+                                }`}>
                                 {index + 1}
                               </div>
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h4 className={`text-sm font-semibold mb-1 ${
-                                currentVideoIndex === index ? 'text-blue-900' : 'text-gray-900'
-                              }`}>
+                              <h4 className={`text-sm font-semibold mb-1 ${currentVideoIndex === index ? 'text-blue-900' : 'text-gray-900'
+                                }`}>
                                 {video.videoTitle}
                               </h4>
                               <p className="text-xs text-gray-500 line-clamp-2 mb-2">
@@ -671,13 +620,12 @@ function CourseDetails() {
 
                   {/* Enroll Button */}
                   <div className="mt-8">
-                    <button 
+                    <button
                       onClick={() => setIsEnrolled(!isEnrolled)}
-                      className={`w-full font-bold py-4 rounded-xl transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 text-lg ${
-                        isEnrolled 
+                      className={`w-full font-bold py-4 rounded-xl transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 text-lg ${isEnrolled
                           ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                           : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white'
-                      }`}
+                        }`}
                     >
                       {isEnrolled ? '✓ Enrolled - Continue Learning' : 'Enroll in This Course'}
                     </button>
@@ -699,26 +647,23 @@ function CourseDetails() {
                     {course.videos?.map((video, index) => (
                       <div
                         key={index}
-                        className={`p-4 border-b cursor-pointer transition-all hover:bg-gray-50 ${
-                          currentVideoIndex === index ? 'bg-blue-50 border-l-4 border-l-blue-600' : ''
-                        }`}
+                        className={`p-4 border-b cursor-pointer transition-all hover:bg-gray-50 ${currentVideoIndex === index ? 'bg-blue-50 border-l-4 border-l-blue-600' : ''
+                          }`}
                         onClick={() => handleVideoSelect(index)}
                       >
                         <div className="flex items-start space-x-3">
                           <div className="flex-shrink-0">
-                            <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow-sm transition-all ${
-                              currentVideoIndex === index
+                            <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow-sm transition-all ${currentVideoIndex === index
                                 ? 'bg-blue-600 text-white shadow-md'
                                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                            }`}>
+                              }`}>
                               {index + 1}
                             </div>
                           </div>
 
                           <div className="flex-1 min-w-0">
-                            <h4 className={`text-sm font-semibold line-clamp-2 mb-1 ${
-                              currentVideoIndex === index ? 'text-blue-900' : 'text-gray-900'
-                            }`}>
+                            <h4 className={`text-sm font-semibold line-clamp-2 mb-1 ${currentVideoIndex === index ? 'text-blue-900' : 'text-gray-900'
+                              }`}>
                               {video.videoTitle}
                             </h4>
                             <p className="text-xs text-gray-500 line-clamp-2 mb-2">

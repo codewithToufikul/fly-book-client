@@ -8,7 +8,7 @@ import usePublicAxios from "../../../Hooks/usePublicAxios";
 import useUser from "../../../Hooks/useUser";
 import CoinPayment from "../../../Components/CoinPayment/CoinPayment";
 
-const COIN_TO_TAKA_RATE = 100;
+const COIN_TO_TAKA_RATE = 1;
 
 const BuyNowPage = () => {
   const { cartItems, getTotal } = useCart();
@@ -177,7 +177,7 @@ const BuyNowPage = () => {
       }
 
       // Calculate remaining amount after coins
-      const coinsInTaka = coinsUsed / 100;
+      const coinsInTaka = coinsUsed / COIN_TO_TAKA_RATE;
       const remainingAmount = total - coinsInTaka;
 
       // Validate payment method selection if there's remaining amount
@@ -214,7 +214,7 @@ const BuyNowPage = () => {
 
         if (coinsDeducted > 0) {
           toast.success(
-            `Order placed! ${coinsDeducted} coins used (৳${(coinsDeducted / 100).toFixed(2)})`,
+            `Order placed! ${coinsDeducted} points used (৳${(coinsDeducted / COIN_TO_TAKA_RATE).toFixed(2)})`,
             { duration: 4000 }
           );
         } else {
@@ -244,7 +244,7 @@ const BuyNowPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 mt-12">
       <MNavbar />
       <div className="max-w-6xl mx-auto px-4 py-10">
         <div className="flex items-center justify-between mb-6">
@@ -282,7 +282,7 @@ const BuyNowPage = () => {
                     </p>
                     <div className="flex items-center gap-2 mt-1">
                       <span className="text-[10px] bg-teal-50 text-teal-700 px-1.5 py-0.5 rounded border border-teal-100 font-medium">
-                        Coin Limit: {item.coinUsagePercentage || 30}%
+                        Point Limit: {item.coinUsagePercentage || 30}%
                       </span>
                       <p className="text-xs text-gray-400">
                         Delivery: ৳{DELIVERY_CHARGE_PER_PRODUCT}
@@ -350,9 +350,9 @@ const BuyNowPage = () => {
                       <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 100-2 1 1 0 000 2zm7-1a1 1 0 11-2 0 1 1 0 012 0zm-7.535 5.01c.227.596.816 1.006 1.535 1.006.719 0 1.308-.41 1.535-1.006.009-.024.03-.046.06-.046.063 0 .1.047.1.1 0 .016-.002.031-.005.047-.32 1.258-1.558 2.103-2.903 2.103-1.345 0-2.583-.845-2.903-2.103-.003-.016-.005-.031-.005-.047 0-.053.037-.1.1-.1.03 0 .05.022.06.046z" />
                       </svg>
-                      FlyWallet Coins Use:
+                      FlyWallet Points Use:
                     </span>
-                    <span className="font-bold">- ৳{(coinsUsed / 100).toLocaleString()}</span>
+                    <span className="font-bold">- ৳{(coinsUsed / COIN_TO_TAKA_RATE).toLocaleString()}</span>
                   </div>
                 )}
 
@@ -363,7 +363,7 @@ const BuyNowPage = () => {
                       <span className="text-2xl font-black tracking-tighter">AMOUT TO PAY</span>
                     </div>
                     <span className="text-4xl font-black bg-white text-teal-900 px-4 py-2 rounded-xl shadow-lg ring-4 ring-teal-400/30">
-                      ৳{(total - (coinsUsed / 100)).toLocaleString()}
+                      ৳{(total - (coinsUsed / COIN_TO_TAKA_RATE)).toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -389,7 +389,7 @@ const BuyNowPage = () => {
             </div>
           </div>
 
-          {/* Coin Payment Section */}
+          {/* Point Payment Section */}
           <div className="bg-white rounded-2xl shadow p-6 mt-6">
             <CoinPayment
               userCoins={user?.flyWallet || 0}
@@ -403,7 +403,7 @@ const BuyNowPage = () => {
           {coinsUsed > 0 && (total - coinsUsed / 100) > 0 && (
             <div className="mt-6 bg-white rounded-xl border-2 border-gray-200 p-6 shadow">
               <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                Payment Method for Remaining ৳{(total - coinsUsed / 100).toFixed(2)}
+                Payment Method for Remaining ৳{(total - coinsUsed / COIN_TO_TAKA_RATE).toFixed(2)}
               </h3>
               <div className="space-y-3">
                 <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition"
@@ -582,7 +582,7 @@ const BuyNowPage = () => {
                 onClick={handlePlaceOrder}
                 className="w-full bg-teal-700 text-white py-3 rounded-lg hover:bg-teal-800 transition-colors font-semibold"
               >
-                Confirm & Proceed to Payment (৳{total.toLocaleString()})
+                Confirm & Proceed to Payment ৳{(total - (coinsUsed / COIN_TO_TAKA_RATE)).toLocaleString()}
               </button>
 
               <button

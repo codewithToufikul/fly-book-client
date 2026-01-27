@@ -35,10 +35,16 @@ const useCart = () => {
 
       // Optimistically update to the new value
       queryClient.setQueryData(["cart", userId], (old = []) => {
-        const itemExists = old.find((item) => (item._id || item.productId) === product._id);
+        const itemExists = old.find((item) =>
+          (item._id || item.productId) === product._id &&
+          item.selectedSize === product.selectedSize &&
+          item.selectedColor === product.selectedColor
+        );
         if (itemExists) {
           return old.map((item) =>
-            (item._id || item.productId) === product._id
+            (item._id || item.productId) === product._id &&
+              item.selectedSize === product.selectedSize &&
+              item.selectedColor === product.selectedColor
               ? { ...item, quantity: item.quantity + quantity }
               : item
           );

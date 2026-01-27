@@ -78,6 +78,36 @@ function Channels() {
     setFilteredChannels(filtered)
   }, [channels, searchTerm, filterType])
 
+  // Calculate matched channels based on user address
+  const matchedChannels = React.useMemo(() => {
+    if (!user || userLoading) return [];
+
+    // Split address by commas and spaces, then filter out short/empty strings
+    const getAddressParts = (addr) =>
+      (addr || "").toLowerCase()
+        .split(/[\s,]+/)
+        .filter(part => part.length > 2);
+
+    const cityParts = getAddressParts(user.currentCity);
+    const hometownParts = getAddressParts(user.hometown);
+    const allAddressParts = [...new Set([...cityParts, ...hometownParts])];
+
+    if (allAddressParts.length === 0) return [];
+
+    return channels.filter(channel => {
+      const channelName = channel.name?.toLowerCase() || "";
+      return allAddressParts.some(part =>
+        channelName.includes(part) || part.includes(channelName)
+      );
+    });
+  }, [channels, user, userLoading]);
+
+  // Filter out matched channels from the main list to avoid duplication
+  const displayChannels = React.useMemo(() => {
+    const matchedIds = new Set(matchedChannels.map(c => c._id));
+    return filteredChannels.filter(channel => !matchedIds.has(channel._id));
+  }, [filteredChannels, matchedChannels]);
+
   // Format time helper
   const formatTime = (dateString) => {
     const date = new Date(dateString)
@@ -282,49 +312,89 @@ function Channels() {
           </div>
         </div>
 
+        {/* Matched Address Channels Highlights */}
+        {matchedChannels.length > 0 && !searchTerm && filterType === 'all' && (
+          <div className="bg-white rounded-2xl shadow-lg border border-blue-100 p-6 mb-6 bg-gradient-to-br from-blue-50 to-indigo-50">
+            <h4 className="text-sm font-bold text-blue-600 uppercase tracking-wider mb-4 flex items-center gap-2">
+              <span className="animate-pulse">📍</span> Address Matched Channels
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {matchedChannels.map(channel => (
+                <Link
+                  key={channel._id}
+                  to={`/channel/${channel._id}`}
+                  className="flex items-center gap-4 p-4 bg-white rounded-xl hover:shadow-lg transition-all group border border-transparent hover:border-blue-200 shadow-sm"
+                >
+                  <img
+                    src={channel.avatar || "https://i.ibb.co/YDyHdGX/default-channel.jpg"}
+                    alt={channel.name}
+                    className="w-12 h-12 rounded-xl object-cover ring-2 ring-blue-50 group-hover:ring-blue-200 transition-all"
+                    onError={(e) => { e.target.src = 'https://i.ibb.co/YDyHdGX/default-channel.jpg' }}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-bold text-gray-800 truncate group-hover:text-blue-600 transition-colors">
+                      {channel.name}
+                    </p>
+                    <p className="text-xs text-gray-500 truncate mt-1">
+                      {channel.lastMessage || "Address Matched"}
+                    </p>
+                  </div>
+                  <div className="text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Channels List */}
         <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-          {filteredChannels.length > 0 ? (
-            filteredChannels.map((channel, index) => (
-              <Link
-                to={`/channel/${channel._id}`}
-                key={channel.id}
-                className={`flex items-center gap-4 p-5 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 transition-all duration-300 cursor-pointer group ${index !== filteredChannels.length - 1 ? 'border-b border-gray-100' : ''
-                  }`}
-              >
-                <div className="relative flex-shrink-0">
-                  <img
-                    src={channel.avatar}
-                    alt={channel.name}
-                    className='w-14 h-14 rounded-2xl object-cover ring-2 ring-gray-100 group-hover:ring-blue-200 transition-all duration-300'
-                    onError={(e) => {
-                      e.target.src = 'https://i.ibb.co/YDyHdGX/default-channel.jpg'
-                    }}
-                  />
+          {displayChannels.length > 0 || matchedChannels.length > 0 ? (
+            <>
+              {displayChannels.map((channel, index) => (
+                <Link
+                  to={`/channel/${channel._id}`}
+                  key={channel.id}
+                  className={`flex items-center gap-4 p-5 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 transition-all duration-300 cursor-pointer group ${index !== displayChannels.length - 1 ? 'border-b border-gray-100' : ''
+                    }`}
+                >
+                  <div className="relative flex-shrink-0">
+                    <img
+                      src={channel.avatar}
+                      alt={channel.name}
+                      className='w-14 h-14 rounded-2xl object-cover ring-2 ring-gray-100 group-hover:ring-blue-200 transition-all duration-300'
+                      onError={(e) => {
+                        e.target.src = 'https://i.ibb.co/YDyHdGX/default-channel.jpg'
+                      }}
+                    />
 
-                </div>
+                  </div>
 
-                <div className='flex-1 min-w-0'>
-                  <div className='flex justify-between items-start'>
-                    <div className="flex-1 min-w-0">
-                      <h3 className='font-semibold text-gray-800 text-lg group-hover:text-blue-600 transition-colors duration-300 truncate'>
-                        {channel.name}
-                      </h3>
-                      <div className="flex items-center gap-3 mt-1">
+                  <div className='flex-1 min-w-0'>
+                    <div className='flex justify-between items-start'>
+                      <div className="flex-1 min-w-0">
+                        <h3 className='font-semibold text-gray-800 text-lg group-hover:text-blue-600 transition-colors duration-300 truncate'>
+                          {channel.name}
+                        </h3>
+                        <div className="flex items-center gap-3 mt-1">
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <p className='text-gray-600 truncate mt-2 group-hover:text-gray-700 transition-colors duration-300'>
-                    {channel.lastMessage}
-                  </p>
-                  {channel.description && (
-                    <p className='text-gray-500 text-sm truncate mt-1'>
-                      {channel.description}
+                    <p className='text-gray-600 truncate mt-2 group-hover:text-gray-700 transition-colors duration-300'>
+                      {channel.lastMessage}
                     </p>
-                  )}
-                </div>
-              </Link>
-            ))
+                    {channel.description && (
+                      <p className='text-gray-500 text-sm truncate mt-1'>
+                        {channel.description}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </>
           ) : (
             <div className="p-12 text-center">
               <Hash className="w-12 h-12 text-gray-300 mx-auto mb-4" />

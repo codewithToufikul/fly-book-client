@@ -20,6 +20,8 @@ const AddProduct = () => {
     category: "",
     images: [],
     coinUsagePercentage: 30, // Default 30%
+    availableSizes: [],
+    availableColors: [],
   });
 
   const fetchCategories = async () => {
@@ -144,13 +146,13 @@ const AddProduct = () => {
     }
 
     if (formData.coinUsagePercentage === "" || isNaN(formData.coinUsagePercentage)) {
-      toast.error("Please enter a valid coin usage percentage!");
+      toast.error("Please enter a valid point usage percentage!");
       return;
     }
 
     const coinPct = parseInt(formData.coinUsagePercentage);
     if (coinPct < 0 || coinPct > 100) {
-      toast.error("Coin usage percentage must be between 0 and 100!");
+      toast.error("Point usage percentage must be between 0 and 100!");
       return;
     }
 
@@ -229,6 +231,8 @@ const AddProduct = () => {
         category: formData.category.trim(),
         images: uploadedImageUrls,
         coinUsagePercentage: parseInt(formData.coinUsagePercentage) || 0,
+        availableSizes: formData.availableSizes,
+        availableColors: formData.availableColors,
         createdAt: new Date().toISOString(),
         rating: 0,
         reviews: 0,
@@ -273,6 +277,8 @@ const AddProduct = () => {
             stock: "",
             category: "",
             images: [],
+            availableSizes: [],
+            availableColors: [],
           });
           setImagePreviews([]);
           setUploadProgress(0);
@@ -615,7 +621,7 @@ const AddProduct = () => {
                       <path d="M12 7v5l3 3" strokeWidth="2" strokeLinecap="round" />
                     </svg>
                   </div>
-                  Max Coin Usage (%) *
+                  Max Point Usage (%) *
                 </label>
                 <div className="relative">
                   <input
@@ -634,10 +640,110 @@ const AddProduct = () => {
                   </div>
                 </div>
                 <p className="text-[10px] sm:text-xs text-gray-500 italic px-1">
-                  How much of the price can be paid with coins?
+                  How much of the price can be paid with points?
                 </p>
               </div>
             </div>
+            {/* Variants Section (Sizes & Colors) */}
+            <div className="bg-slate-50 rounded-2xl p-4 sm:p-6 border border-slate-100 space-y-6">
+              <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+                <svg className="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 4a2 2 0 114 0v1a2 2 0 11-4 0V4zM18.5 2.5a.5.5 0 01.5.5v15a.5.5 0 01-.5.5h-13a.5.5 0 01-.5-.5v-15a.5.5 0 01.5-.5h13z" />
+                </svg>
+                Product Variants (Optional)
+              </h3>
+
+              {/* Sizes Selection */}
+              <div className="space-y-3">
+                <label className="text-sm font-semibold text-gray-700">Available Sizes</label>
+                <div className="flex flex-wrap gap-2">
+                  {["S", "M", "L", "XL", "2XL", "3XL"].map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => {
+                        const newSizes = formData.availableSizes.includes(size)
+                          ? formData.availableSizes.filter((s) => s !== size)
+                          : [...formData.availableSizes, size];
+                        setFormData({ ...formData, availableSizes: newSizes });
+                      }}
+                      className={`px-4 py-2 rounded-lg font-bold text-sm transition-all border-2 ${formData.availableSizes.includes(size)
+                          ? "bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-200 scale-105"
+                          : "bg-white border-gray-200 text-gray-500 hover:border-indigo-300"
+                        }`}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Colors Selection */}
+              <div className="space-y-3">
+                <label className="text-sm font-semibold text-gray-700">Available Colors</label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    id="colorInput"
+                    placeholder="Add a color (e.g. Red, Black)"
+                    className="flex-1 px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-indigo-500 outline-none text-sm"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        const val = e.target.value.trim();
+                        if (val && !formData.availableColors.includes(val)) {
+                          setFormData({
+                            ...formData,
+                            availableColors: [...formData.availableColors, val],
+                          });
+                          e.target.value = "";
+                        }
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const input = document.getElementById("colorInput");
+                      const val = input.value.trim();
+                      if (val && !formData.availableColors.includes(val)) {
+                        setFormData({
+                          ...formData,
+                          availableColors: [...formData.availableColors, val],
+                        });
+                        input.value = "";
+                      }
+                    }}
+                    className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-indigo-700"
+                  >
+                    Add
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {formData.availableColors.map((color) => (
+                    <span
+                      key={color}
+                      className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold border border-indigo-100 flex items-center gap-2"
+                    >
+                      {color}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFormData({
+                            ...formData,
+                            availableColors: formData.availableColors.filter((c) => c !== color),
+                          })
+                        }
+                        className="hover:text-red-500"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
 
             {/* Image Upload Section */}
             <div className="space-y-4">

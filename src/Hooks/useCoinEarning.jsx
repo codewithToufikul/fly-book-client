@@ -34,7 +34,7 @@ const useCoinEarning = () => {
       return;
     }
 
-    console.log(`💰 Adding coins: ${minutes} minute(s) = ${minutes * 5} coins`);
+    console.log(`💰 Adding points: ${minutes} minute(s) = ${minutes * 1.6} points`);
 
     try {
       const response = await axiosPublic.post(

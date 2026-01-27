@@ -28,9 +28,11 @@ import { RiDeleteBin6Line } from "react-icons/ri";
 import { useSocket } from "../../contexts/SocketContext";
 import Swal from "sweetalert2";
 import { MdOutlineEdit } from "react-icons/md";
+import useChannels from "../../Hooks/useChannels";
 
 const Profile = () => {
   const { user, loading: userLoading, refetch } = useUser();
+  const { channels, isLoading: channelsLoading } = useChannels();
   const queryClient = useQueryClient();
   const socket = useSocket();
   const [loadingUpload, setLoadingUpload] = useState(false);
@@ -525,7 +527,7 @@ const Profile = () => {
     }, 100);
   };
 
-  if (userLoading || postLoading || isLoading) {
+  if (userLoading || postLoading || isLoading || channelsLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="relative">
@@ -539,6 +541,28 @@ const Profile = () => {
   const myPosts = (data && Array.isArray(data) && user?.id)
     ? data.filter((post) => post.userId === user.id)
     : [];
+
+  // Ensure user object has all required properties with defaults
+  const safeUser = {
+    id: user?.id || '',
+    name: user?.name || 'User',
+    userName: user?.userName || '',
+    profileImage: user?.profileImage || 'https://i.ibb.co/mcL9L2t/f10ff70a7155e5ab666bcdd1b45b726d.jpg',
+    coverImage: user?.coverImage || 'https://i.ibb.co.com/xmyN9fT/freepik-expand-75906-min.png',
+    email: user?.email || '',
+    number: user?.number || '',
+    work: user?.work || '',
+    studies: user?.studies || '',
+    currentCity: user?.currentCity || '',
+    hometown: user?.hometown || '',
+    verificationStatus: user?.verificationStatus || false,
+    referrerId: user?.referrerId || null,
+    referrerName: user?.referrerName || user?.referredBy || null,
+    flyWallet: user?.flyWallet || 0,
+    wallet: user?.wallet || 0,
+    ...user, // Spread to include any other properties
+  };
+
 
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
@@ -726,26 +750,6 @@ const Profile = () => {
     );
   }
 
-  // Ensure user object has all required properties with defaults
-  const safeUser = {
-    id: user?.id || '',
-    name: user?.name || 'User',
-    userName: user?.userName || '',
-    profileImage: user?.profileImage || 'https://i.ibb.co/mcL9L2t/f10ff70a7155e5ab666bcdd1b45b726d.jpg',
-    coverImage: user?.coverImage || 'https://i.ibb.co.com/xmyN9fT/freepik-expand-75906-min.png',
-    email: user?.email || '',
-    number: user?.number || '',
-    work: user?.work || '',
-    studies: user?.studies || '',
-    currentCity: user?.currentCity || '',
-    hometown: user?.hometown || '',
-    verificationStatus: user?.verificationStatus || false,
-    referrerId: user?.referrerId || null,
-    referrerName: user?.referrerName || user?.referredBy || null,
-    flyWallet: user?.flyWallet || 0,
-    wallet: user?.wallet || 0,
-    ...user, // Spread to include any other properties
-  };
 
   return (
     <div>
@@ -1025,6 +1029,7 @@ const Profile = () => {
                       </span>
                     </li>
                   ) : null}
+
                   {safeUser.referrerName ? (
                     <li className=" flex items-center gap-2">
                       <span className=" text-2xl lg:text-[28px] text-gray-400">
@@ -1207,7 +1212,7 @@ const Profile = () => {
                           </p>
                           <Link to="/wallate-shop">
                             <button className="mt-2 bg-white text-blue-600 px-3 py-1 rounded-full text-xs font-bold hover:bg-gray-100 transition-colors">
-                              Use your coin
+                              Use your points
                             </button>
                           </Link>
                         </div>

@@ -95,7 +95,7 @@ const WallateShop = () => {
                 Swal.fire({
                     icon: 'success',
                     title: 'Transfer Successful',
-                    text: `Coins sent successfully to ${transferData.receiverUsername}`,
+                    text: `Points sent successfully to ${transferData.receiverUsername}`,
                     confirmButtonColor: '#4f46e5'
                 });
                 setIsTransferModalOpen(false);
@@ -472,9 +472,6 @@ const WallateShop = () => {
                             <TrendingUp className="w-3.5 h-3.5" />
                             Exclusive Partner Network
                         </div>
-                        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black mb-3 text-white tracking-tight">
-                            Discover Local Shops
-                        </h1>
                         <p className="text-base sm:text-lg text-white/90 max-w-2xl mx-auto font-medium">
                             Find the best partner shops and enjoy exclusive benefits
                         </p>
@@ -498,7 +495,7 @@ const WallateShop = () => {
                                             <span className="text-4xl sm:text-5xl font-black text-white tracking-tight">
                                                 {profileUser?.flyWallet || 0}
                                             </span>
-                                            <span className="text-gray-400 font-bold text-lg">Coins</span>
+                                            <span className="text-gray-400 font-bold text-lg">Points</span>
                                             <button
                                                 onClick={() => {
                                                     setIsHistoryModalOpen(true);

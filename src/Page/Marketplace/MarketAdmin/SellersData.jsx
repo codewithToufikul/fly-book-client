@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import usePublicAxios from "../../../Hooks/usePublicAxios";
 
-export const SellersData = () => {
+const SellersData = () => {
   const axiosPublic = usePublicAxios();
   const token = localStorage.getItem("token");
   const [sellers, setSellers] = useState([]);
@@ -65,13 +65,13 @@ export const SellersData = () => {
 
   // Filter sellers based on search and status
   const filteredSellers = sellers.filter((seller) => {
-    const matchesSearch = 
+    const matchesSearch =
       seller.businessName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       seller.userInfo?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       seller.userInfo?.email?.toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     const matchesStatus = statusFilter === "all" || seller.status === statusFilter;
-    
+
     return matchesSearch && matchesStatus;
   });
 
@@ -158,8 +158,8 @@ export const SellersData = () => {
               <option value="suspended">Suspended</option>
               <option value="pending">Pending</option>
             </select>
-            
-            <button 
+
+            <button
               onClick={() => setShowMobileFilters(!showMobileFilters)}
               className="lg:hidden px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
@@ -208,11 +208,11 @@ export const SellersData = () => {
                         alt={seller.userInfo?.name}
                         className="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm"
                         onError={(e) => {
-                          e.target.src = `https://ui-avatars.com/api/?name=${seller.userInfo?.name}&background=random`;
+                          e.target.src = `https://ui-avatars.com/api/?name=${typeof seller.userInfo?.name === 'string' ? seller.userInfo.name : 'Seller'}&background=random`;
                         }}
                       />
                       <div>
-                        <p className="font-medium text-gray-900">{seller.userInfo?.name}</p>
+                        <p className="font-medium text-gray-900">{typeof seller.userInfo?.name === 'string' ? seller.userInfo.name : 'N/A'}</p>
                         <p className="text-sm text-gray-500">{seller.userInfo?.email}</p>
                       </div>
                     </div>
@@ -321,11 +321,11 @@ export const SellersData = () => {
                 alt={seller.userInfo?.name}
                 className="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm"
                 onError={(e) => {
-                  e.target.src = `https://ui-avatars.com/api/?name=${seller.userInfo?.name}&background=random`;
+                  e.target.src = `https://ui-avatars.com/api/?name=${typeof seller.userInfo?.name === 'string' ? seller.userInfo.name : 'Seller'}&background=random`;
                 }}
               />
               <div className="flex-1">
-                <p className="font-medium text-gray-900">{seller.userInfo?.name}</p>
+                <p className="font-medium text-gray-900">{typeof seller.userInfo?.name === 'string' ? seller.userInfo.name : 'N/A'}</p>
                 <p className="text-sm text-gray-500">{seller.userInfo?.email}</p>
               </div>
             </div>
@@ -461,18 +461,18 @@ export const SellersData = () => {
                     </div>
                     Owner Information
                   </h3>
-                  
+
                   <div className="flex items-center gap-4 mb-4 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg">
                     <img
                       src={selectedSeller.userInfo?.profileImage || `https://ui-avatars.com/api/?name=${selectedSeller.userInfo?.name}&background=random`}
                       alt={selectedSeller.userInfo?.name}
                       className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-lg"
                       onError={(e) => {
-                        e.target.src = `https://ui-avatars.com/api/?name=${selectedSeller.userInfo?.name}&background=random`;
+                        e.target.src = `https://ui-avatars.com/api/?name=${typeof selectedSeller.userInfo?.name === 'string' ? selectedSeller.userInfo.name : 'Seller'}&background=random`;
                       }}
                     />
                     <div>
-                      <h4 className="text-lg font-semibold text-gray-900">{selectedSeller.userInfo?.name}</h4>
+                      <h4 className="text-lg font-semibold text-gray-900">{typeof selectedSeller.userInfo?.name === 'string' ? selectedSeller.userInfo.name : 'N/A'}</h4>
                       <p className="text-gray-600">{selectedSeller.userInfo?.email}</p>
                     </div>
                   </div>
@@ -509,7 +509,7 @@ export const SellersData = () => {
                     </div>
                     Account Status & Timeline
                   </h3>
-                  
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="bg-gray-50 rounded-lg p-4">
                       <div className="flex items-center gap-2 mb-2">
@@ -555,7 +555,7 @@ export const SellersData = () => {
                       </div>
                       Performance Metrics
                     </h3>
-                    
+
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       {selectedSeller.totalProducts && (
                         <div className="bg-blue-50 rounded-lg p-4 text-center">
@@ -589,7 +589,7 @@ export const SellersData = () => {
                     </div>
                     Quick Actions
                   </h3>
-                  
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <button className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors text-left">
                       <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center">
@@ -602,7 +602,7 @@ export const SellersData = () => {
                         <p className="text-sm text-gray-500">Contact the seller directly</p>
                       </div>
                     </button>
-                    
+
                     <button className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors text-left">
                       <div className="w-10 h-10 bg-green-100 text-green-600 rounded-lg flex items-center justify-center">
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -687,3 +687,5 @@ export const SellersData = () => {
     </div>
   );
 };
+
+export default SellersData;

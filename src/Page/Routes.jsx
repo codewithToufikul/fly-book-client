@@ -297,55 +297,55 @@ export const router = createBrowserRouter([
                     },
                     {
                         path: '/dashboard/thesis-post',
-                        element: <AdminRoute><PrivateRoute><ThesisPost /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><ThesisPost /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/add-ai-post',
-                        element: <AdminRoute><PrivateRoute><AiPosts /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AiPosts /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/all-posts',
-                        element: <AdminRoute><PrivateRoute><AdminPosts /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AdminPosts /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/add-category',
-                        element: <AdminRoute><PrivateRoute><AddCategory /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AddCategory /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/add-pdf',
-                        element: <AdminRoute><PrivateRoute><PdfAdd /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><PdfAdd /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/all-pdf-books',
-                        element: <AdminRoute><PrivateRoute><AllAdminPdfBooks /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AllAdminPdfBooks /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/manage-organizations',
-                        element: <AdminRoute><PrivateRoute><AdminManageOrg /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AdminManageOrg /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/organizations-controller',
-                        element: <AdminRoute><PrivateRoute><AllOrganizationManage /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AllOrganizationManage /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/events-management',
-                        element: <AdminRoute><PrivateRoute><AdminEManage /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AdminEManage /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/manage-channels',
-                        element: <AdminRoute><PrivateRoute><ManageChannel /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><ManageChannel /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/add-course',
-                        element: <AdminRoute><PrivateRoute><AddCourse /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AddCourse /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/manage-course',
-                        element: <AdminRoute><PrivateRoute><ManageCourse /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><ManageCourse /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/manage-communnity',
-                        element: <AdminRoute><PrivateRoute><AdminCommunityMangae /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AdminCommunityMangae /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     }
                     ,
                     {
@@ -355,11 +355,11 @@ export const router = createBrowserRouter([
                     ,
                     {
                         path: '/dashboard/employer-requests',
-                        element: <AdminRoute><PrivateRoute><AdminEmployerRequests /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AdminEmployerRequests /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/wallate-shop',
-                        element: <AdminRoute><PrivateRoute><WallateShopManage /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><WallateShopManage /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/all-coin-transfers',
@@ -501,73 +501,73 @@ export const router = createBrowserRouter([
             },
             {
                 path: '/market-user',
-                element: <PrivateRoute><SellerProfileAccess><MarketUser /></SellerProfileAccess></PrivateRoute>
+                element: <PrivateRoute><SellerProfileAccess><SuspenseWrapper><MarketUser /></SuspenseWrapper></SellerProfileAccess></PrivateRoute>
             }, {
                 path: '/seller-dashboard',
                 element: <PrivateRoute><SellerPrivet><SellerDashboard /></SellerPrivet></PrivateRoute>,
                 children: [
                     {
                         index: true,
-                        element: <PrivateRoute><SellerPrivet><SellerOverview /></SellerPrivet></PrivateRoute>
+                        element: <PrivateRoute><SellerPrivet><SuspenseWrapper><SellerOverview /></SuspenseWrapper></SellerPrivet></PrivateRoute>
                     },
                     {
                         path: '/seller-dashboard/add-product',
-                        element: <PrivateRoute><SellerPrivet><AddProduct /></SellerPrivet></PrivateRoute>
+                        element: <PrivateRoute><SellerPrivet><SuspenseWrapper><AddProduct /></SuspenseWrapper></SellerPrivet></PrivateRoute>
                     },
                     {
                         path: '/seller-dashboard/products',
-                        element: <PrivateRoute><SellerPrivet><AllSellerProducts /></SellerPrivet></PrivateRoute>
+                        element: <PrivateRoute><SellerPrivet><SuspenseWrapper><AllSellerProducts /></SuspenseWrapper></SellerPrivet></PrivateRoute>
                     },
                     {
                         path: '/seller-dashboard/orders',
-                        element: <PrivateRoute><SellerPrivet><SellerOrders /></SellerPrivet></PrivateRoute>
+                        element: <PrivateRoute><SellerPrivet><SuspenseWrapper><SellerOrders /></SuspenseWrapper></SellerPrivet></PrivateRoute>
                     },
                     {
                         path: '/seller-dashboard/payments',
-                        element: <PrivateRoute><SellerPrivet><SellerPayments /></SellerPrivet></PrivateRoute>
+                        element: <PrivateRoute><SellerPrivet><SuspenseWrapper><SellerPayments /></SuspenseWrapper></SellerPrivet></PrivateRoute>
                     },
                     {
                         path: '/seller-dashboard/profile',
-                        element: <PrivateRoute><SellerPrivet><SellerProfile /></SellerPrivet></PrivateRoute>
+                        element: <PrivateRoute><SellerPrivet><SuspenseWrapper><SellerProfile /></SuspenseWrapper></SellerPrivet></PrivateRoute>
                     },
                     {
                         path: '/seller-dashboard/withdraw',
-                        element: <PrivateRoute><SellerPrivet><SellerWithdrawPage /></SellerPrivet></PrivateRoute>
+                        element: <PrivateRoute><SellerPrivet><SuspenseWrapper><SellerWithdrawPage /></SuspenseWrapper></SellerPrivet></PrivateRoute>
                     },
                     {
                         path: '/seller-dashboard/home-banner',
-                        element: <PrivateRoute><SellerPrivet><BannerRequest /></SellerPrivet></PrivateRoute>
+                        element: <PrivateRoute><SellerPrivet><SuspenseWrapper><BannerRequest /></SuspenseWrapper></SellerPrivet></PrivateRoute>
                     }
                 ]
 
             },
             {
                 path: '/seller-request',
-                element: <PrivateRoute><ReqSeller /></PrivateRoute>
+                element: <PrivateRoute><SuspenseWrapper><ReqSeller /></SuspenseWrapper></PrivateRoute>
             },
             {
                 path: '/product-details/:productId',
-                element: <ProductDetails />
+                element: <SuspenseWrapper><ProductDetails /></SuspenseWrapper>
             },
             {
                 path: '/category-product/:categoryId',
-                element: <CategoryProduct />
+                element: <SuspenseWrapper><CategoryProduct /></SuspenseWrapper>
             },
             {
                 path: '/product-search',
-                element: <MSearchPage />
+                element: <SuspenseWrapper><MSearchPage /></SuspenseWrapper>
             },
             {
                 path: '/cart',
-                element: <PrivateRoute><CartPage /></PrivateRoute>
+                element: <PrivateRoute><SuspenseWrapper><CartPage /></SuspenseWrapper></PrivateRoute>
             },
             {
                 path: '/cart-checkout',
-                element: <PrivateRoute><BuyNowPage /></PrivateRoute>
+                element: <PrivateRoute><SuspenseWrapper><BuyNowPage /></SuspenseWrapper></PrivateRoute>
             },
             {
                 path: '/payment/:orderId',
-                element: <PrivateRoute><PaymentPage /></PrivateRoute>
+                element: <PrivateRoute><SuspenseWrapper><PaymentPage /></SuspenseWrapper></PrivateRoute>
             },
             {
                 path: '/opinion-post/:postId',
@@ -579,35 +579,35 @@ export const router = createBrowserRouter([
                 children: [
                     {
                         index: true,
-                        element: <AdminRoute><PrivateRoute><AdminOverview /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AdminOverview /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/market-dashboard/sellers',
-                        element: <AdminRoute><PrivateRoute><SellersData /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><SellersData /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/market-dashboard/seller-requests',
-                        element: <AdminRoute><PrivateRoute><SellerRequest /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><SellerRequest /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/market-dashboard/products',
-                        element: <AdminRoute><PrivateRoute><AdminProducts /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AdminProducts /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/market-dashboard/product-categories',
-                        element: <AdminRoute><PrivateRoute><AdminCategories /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AdminCategories /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/market-dashboard/orders',
-                        element: <AdminRoute><PrivateRoute><AdminProductsOrders /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AdminProductsOrders /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/market-dashboard/payments',
-                        element: <AdminRoute><PrivateRoute><AdminPaymentPage /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AdminPaymentPage /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/market-dashboard/banner-manage',
-                        element: <AdminRoute><PrivateRoute><AdminBannerRequest /></PrivateRoute></AdminRoute>
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AdminBannerRequest /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     }
                 ]
             },

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Coins, Info } from "lucide-react";
 
-const COIN_TO_TAKA_RATE = 100; // 100 coins = 1 Taka
+const COIN_TO_TAKA_RATE = 1; // 1 point = 1 Taka
 
 const CoinPayment = ({ userCoins = 0, orderTotal = 0, maxCoinsAllowed, onCoinsChange }) => {
     const [coinsUsed, setCoinsUsed] = useState(0);
@@ -49,8 +49,8 @@ const CoinPayment = ({ userCoins = 0, orderTotal = 0, maxCoinsAllowed, onCoinsCh
                     </svg>
                 </div>
                 <div>
-                    <h3 className="text-lg font-bold text-gray-900">Use FlyWallet Coins</h3>
-                    <p className="text-sm text-gray-500 italic">Pay part of your order with coins</p>
+                    <h3 className="text-lg font-bold text-gray-900">Use FlyWallet Points</h3>
+                    <p className="text-sm text-gray-500 italic">Pay part of your order with points</p>
                 </div>
             </div>
 
@@ -70,7 +70,7 @@ const CoinPayment = ({ userCoins = 0, orderTotal = 0, maxCoinsAllowed, onCoinsCh
                             <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                         </svg>
                         <div className="absolute bottom-full right-0 mb-2 w-48 bg-gray-900 text-white text-[10px] p-2 rounded shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-20">
-                            The limit is calculated based on each product's individual coin percentage set by the seller.
+                            The limit is calculated based on each product's individual point percentage set by the seller.
                         </div>
                     </div>
                 </div>
@@ -110,7 +110,7 @@ const CoinPayment = ({ userCoins = 0, orderTotal = 0, maxCoinsAllowed, onCoinsCh
                             step="100"
                             value={coinsUsed}
                             onChange={(e) => handleInputChange(e)}
-                            placeholder="Enter coins"
+                            placeholder="Enter points"
                             className="w-full pl-10 pr-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-xl focus:border-teal-500 focus:ring-4 focus:ring-teal-100 transition-all font-bold text-gray-800"
                         />
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">🪙</span>
@@ -126,8 +126,8 @@ const CoinPayment = ({ userCoins = 0, orderTotal = 0, maxCoinsAllowed, onCoinsCh
 
             {/* Small Helper Text */}
             <p className="mt-4 text-[10px] text-gray-400 text-center leading-relaxed">
-                * Coins are used in multiples of 100. <br />
-                (100 Coins = ৳1.00)
+                * Points are used in exact Taka value. <br />
+                (1 Point = ৳1.00)
             </p>
         </div>
     );

@@ -17,9 +17,11 @@ import { useQuery } from "@tanstack/react-query";
 import usePublicAxios from "../../Hooks/usePublicAxios";
 import toast from "react-hot-toast";
 import { useSocket } from "../../contexts/SocketContext";
+import useChannels from "../../Hooks/useChannels";
 
 const UserProfile = () => {
   const { user: myData, loading: userLoading, refetch } = useUser();
+  const { channels, isLoading: channelsLoading } = useChannels();
   const { peoples, isLoading: peopleLoading } = usePeople();
   const { userId } = useParams();
   const axiosPublic = usePublicAxios();
@@ -121,7 +123,7 @@ const UserProfile = () => {
     }
   };
 
-  if (peopleLoading || postLoading || userLoading) {
+  if (peopleLoading || postLoading || userLoading || channelsLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="relative">
@@ -225,6 +227,7 @@ const UserProfile = () => {
   };
 
   const post = data.filter((perPost) => perPost.userId === userId);
+
   return (
     <div>
       <Navbar />
@@ -243,29 +246,29 @@ const UserProfile = () => {
           <div className="flex justify-between flex-col lg:flex-row lg:items-end">
             <div className="flex items-center  justify-between ">
               <div className=" flex items-center  gap-4">
-              <div className="relative w-[100px] h-[100px] lg:w-[180px] mt-[-30px] lg:ml-[60px] lg:h-[180px] border-4 border-white rounded-full">
-                <img
-                  src={
-                    userAt?.profileImage ||
-                    "https://i.ibb.co/mcL9L2t/f10ff70a7155e5ab666bcdd1b45b726d.jpg"
-                  }
-                  alt="Profile"
-                  className="w-full h-full object-cover rounded-full"
-                />
-                {isUserOnline ? (
-                  <div className="absolute bottom-2 right-2 lg:bottom-3 lg:right-3 w-4 h-4 bg-green-500 rounded-full border-4 border-white"></div>
-                ) : (
-                  <div className="absolute bottom-2 right-2 lg:bottom-3 lg:right-3 w-4 h-4 bg-gray-400 rounded-full border-4 border-white"></div>
-                )}
-              </div>
-              <div className="">
-                <h1 className="text-lg lg:text-3xl font-semibold">
-                  {userAt?.name}
-                </h1>
-                <p className="text-sm lg:text-base text-gray-500">
-                  @{userAt?.userName}
-                </p>
-              </div>
+                <div className="relative w-[100px] h-[100px] lg:w-[180px] mt-[-30px] lg:ml-[60px] lg:h-[180px] border-4 border-white rounded-full">
+                  <img
+                    src={
+                      userAt?.profileImage ||
+                      "https://i.ibb.co/mcL9L2t/f10ff70a7155e5ab666bcdd1b45b726d.jpg"
+                    }
+                    alt="Profile"
+                    className="w-full h-full object-cover rounded-full"
+                  />
+                  {isUserOnline ? (
+                    <div className="absolute bottom-2 right-2 lg:bottom-3 lg:right-3 w-4 h-4 bg-green-500 rounded-full border-4 border-white"></div>
+                  ) : (
+                    <div className="absolute bottom-2 right-2 lg:bottom-3 lg:right-3 w-4 h-4 bg-gray-400 rounded-full border-4 border-white"></div>
+                  )}
+                </div>
+                <div className="">
+                  <h1 className="text-lg lg:text-3xl font-semibold">
+                    {userAt?.name}
+                  </h1>
+                  <p className="text-sm lg:text-base text-gray-500">
+                    @{userAt?.userName}
+                  </p>
+                </div>
               </div>
               {myData.friends?.includes(userId) ? (
                 <button className="shadow-md btn text-xs lg:text-[17px] hidden bg-gray-100 text-gray-600 py-2 rounded">
@@ -416,6 +419,7 @@ const UserProfile = () => {
                       </span>
                     </li>
                   )}
+
                   <li className="flex items-center gap-2">
                     <span className="text-2xl lg:text-[28px] text-gray-400">
                       <IoIosMail />
@@ -454,11 +458,9 @@ const UserProfile = () => {
                           <h1 className="text-lg lg:text-xl font-medium">
                             {perPost.userName}
                           </h1>
-                          <p className="text-xs text-slate-400 lg:text-sm">{`${
-                            perPost.date
-                          } at ${
-                            perPost.time.slice(0, -6) + perPost.time.slice(-3)
-                          }`}</p>
+                          <p className="text-xs text-slate-400 lg:text-sm">{`${perPost.date
+                            } at ${perPost.time.slice(0, -6) + perPost.time.slice(-3)
+                            }`}</p>
                         </div>
                       </Link>
                       <pre
