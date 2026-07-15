@@ -7,7 +7,7 @@ import useUser from "../../Hooks/useUser";
 import Swal from "sweetalert2";
 
 const AllOpinionAdmin = () => {
-  const { user, loading: userLoading,} = useUser();
+  const { user, loading: userLoading, } = useUser();
   const axiosPublic = usePublicAxios();
   const [expandedPosts, setExpandedPosts] = useState({});
 
@@ -32,32 +32,31 @@ const AllOpinionAdmin = () => {
       </div>
     );
   }
-  const handleRemovePost = async(postId)=>{
+  const handleRemovePost = async (postId) => {
     Swal.fire({
-        title: "Are you sure?",
-        text: "You won't be able to revert this!",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Yes, delete it!",
-      }).then(async (result) => {
-        if (result.isConfirmed) {
-          try {
-            const res = await axiosPublic.delete(`/post/delete/${postId}`);
-            if (res.data.success) {
-              Swal.fire({
-                title: "Removed!",
-                text: "Post has been removed!.",
-                icon: "success",
-              });
-              refetch();
-            }
-          } catch (error) {
-            console.log(error);
+      title: "Are you sure?",
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, delete it!",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          const res = await axiosPublic.delete(`/post/delete/${postId}`);
+          if (res.data.success) {
+            Swal.fire({
+              title: "Removed!",
+              text: "Post has been removed!.",
+              icon: "success",
+            });
+            refetch();
           }
+        } catch (error) {
         }
-      });
+      }
+    });
   }
   return (
     <div>
@@ -96,11 +95,9 @@ const AllOpinionAdmin = () => {
                         <h1 className=" text-lg lg:text-xl font-medium">
                           {post.userName}
                         </h1>
-                        <p className=" text-xs text-slate-400 lg:text-sm">{`${
-                          post.date
-                        } at ${
-                          post.time.slice(0, -6) + post.time.slice(-3)
-                        }`}</p>
+                        <p className=" text-xs text-slate-400 lg:text-sm">{`${post.date
+                          } at ${post.time.slice(0, -6) + post.time.slice(-3)
+                          }`}</p>
                       </div>
                     </Link>
                     <pre
@@ -137,7 +134,7 @@ const AllOpinionAdmin = () => {
                   )}
 
                   <div className="py-2 flex justify-center items-center">
-                    <button onClick={()=>handleRemovePost(post._id)} className=" btn text-white btn-error">Remove Post</button>
+                    <button onClick={() => handleRemovePost(post._id)} className=" btn text-white btn-error">Remove Post</button>
                   </div>
                 </div>
               );

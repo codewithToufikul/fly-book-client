@@ -425,7 +425,6 @@ const Navbar = () => {
       setPdfFile(null);
       navigate("/public-opinion");
     } catch (error) {
-      console.log(error);
       toast.error("Failed to post opinion");
     }
     setPostLoading(false);

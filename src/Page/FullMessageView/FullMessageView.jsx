@@ -16,21 +16,20 @@ function FullMessageView() {
         const fetchData = async () => {
             try {
                 setLoading(true);
-                
+
                 // Fetch channel data
-                const channelResponse = await fetch(`https://fly-book-server-lzu4.onrender.com/api/channels/${channelId}`);
+                const channelResponse = await fetch(`https://api.flybook.com.bd/api/channels/${channelId}`);
                 if (!channelResponse.ok) throw new Error('Failed to fetch channel data');
                 const channelData = await channelResponse.json();
-                console.log(channelData)
+
                 setChannelData(channelData);
 
                 // Fetch specific message
-                const messageResponse = await fetch(`https://fly-book-server-lzu4.onrender.com/api/channels/${channelId}/messages/${messageId}`);
+                const messageResponse = await fetch(`https://api.flybook.com.bd/api/channels/${channelId}/messages/${messageId}`);
                 if (!messageResponse.ok) throw new Error('Message not found');
                 const messageData = await messageResponse.json();
-                console.log(messageData)
                 setMessage(messageData.message);
-                
+
             } catch (error) {
                 console.error('Error fetching data:', error);
                 setError(error.message);
@@ -138,7 +137,7 @@ function FullMessageView() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                             </svg>
                         </button>
-                        
+
                         <div className="flex items-center">
                             <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold mr-3">
                                 {channelData?.avatar ? (
@@ -173,7 +172,7 @@ function FullMessageView() {
                                     {message.edited && <span className="ml-2 text-gray-400">(edited)</span>}
                                 </p>
                             </div>
-                            
+
                             {message.senderId === user?.id && (
                                 <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
                                     Your Message
@@ -198,7 +197,7 @@ function FullMessageView() {
                         <div className="px-6 pb-6">
                             <div className="border-t border-gray-100 pt-6">
                                 <h3 className="text-sm font-medium text-gray-900 mb-4">Attachment</h3>
-                                
+
                                 {message.fileType === 'image' && (
                                     <div className="space-y-4">
                                         <div className="rounded-lg overflow-hidden border border-gray-200">

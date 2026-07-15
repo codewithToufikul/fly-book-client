@@ -92,7 +92,7 @@ const Register = () => {
     };
 
     try {
-      const res = await axios.post("https://fly-book-server-lzu4.onrender.com/users/register", userInfo);
+      const res = await axios.post("https://api.flybook.com.bd/users/register", userInfo);
 
       if (res.data.success) {
         toast.success("Registered successfully!");

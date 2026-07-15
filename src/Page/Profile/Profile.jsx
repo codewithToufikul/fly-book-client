@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import axios from "axios";
+import { X, Download, History, Coins, Loader2 } from "lucide-react";
 import useUser from "../../Hooks/useUser";
 import Navbar from "../../Components/Navbar/Navbar";
 import toast from "react-hot-toast";
@@ -60,6 +61,20 @@ const Profile = () => {
   const [editingPost, setEditingPost] = useState(null);
   const [editDescription, setEditDescription] = useState("");
   const [updatingPost, setUpdatingPost] = useState(false);
+  const [isWithdrawModalOpen, setIsWithdrawModalOpen] = useState(false);
+  const [withdrawHistory, setWithdrawHistory] = useState([]);
+  const [isFetchingWithdrawHistory, setIsFetchingWithdrawHistory] = useState(false);
+  const [withdrawData, setWithdrawData] = useState({
+    amount: '',
+    method: 'bKash',
+    phoneNumber: '',
+    accountName: '',
+    accountNumber: '',
+    bankName: '',
+    branchName: '',
+    routingNumber: ''
+  });
+  const [isSubmittingWithdraw, setIsSubmittingWithdraw] = useState(false);
 
   // Safely get token from localStorage
   useEffect(() => {
@@ -140,7 +155,6 @@ const Profile = () => {
     if (!socket || !user?.id) return;
 
     const handleWalletUpdate = (data) => {
-      console.log("💰 Wallet updated via socket:", data);
       // Invalidate and refetch user profile to get updated wallet balance
       queryClient.invalidateQueries(["userProfile"]);
       refetch();
@@ -169,15 +183,7 @@ const Profile = () => {
     return () => clearInterval(interval);
   }, [user?.id, refetch, queryClient]);
 
-  // Log user data for debugging (only in dev) - MUST be before early return
-  useEffect(() => {
-    if (import.meta.env.DEV && user) {
-      console.log("👤 Current user data:", user);
-      console.log("💰 FlyWallet balance:", user.flyWallet);
-    }
-  }, [user]);
 
-  // Close wallet dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (walletDropdownOpen && !event.target.closest('.wallet-dropdown-container')) {
@@ -194,7 +200,7 @@ const Profile = () => {
     };
   }, [walletDropdownOpen]);
 
-  // Fetch referred users
+  // Fetch affiliate users
   const fetchReferredUsers = async () => {
     if (!token || !user?.id) return;
     setLoadingReferred(true);
@@ -207,7 +213,7 @@ const Profile = () => {
         setReferredUsers(response.data.data || []);
       }
     } catch (error) {
-      console.error("Error fetching referred users:", error);
+      console.error("Error fetching affiliate users:", error);
     } finally {
       setLoadingReferred(false);
     }
@@ -271,7 +277,7 @@ const Profile = () => {
   const updateVerificationStatus = async (status) => {
     try {
       await axios.put(
-        "https://fly-book-server-lzu4.onrender.com/profile/verification",
+        "https://api.flybook.com.bd/profile/verification",
         { verificationStatus: status },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -285,7 +291,6 @@ const Profile = () => {
 
   const startVideo = async () => {
     try {
-      console.log("Starting camera...");
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           width: 640,
@@ -297,7 +302,6 @@ const Profile = () => {
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         videoRef.current.onloadedmetadata = () => {
-          console.log("Video metadata loaded, starting playback");
           videoRef.current.play();
         };
       }
@@ -329,7 +333,6 @@ const Profile = () => {
       return;
     }
 
-    console.log("Starting face detection...");
     setVerificationStatus("Detecting face...");
 
     const interval = setInterval(async () => {
@@ -339,8 +342,6 @@ const Profile = () => {
             .detectAllFaces(videoRef.current, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 }))
             .withFaceLandmarks()
             .withFaceDescriptors();
-
-          console.log(`Detected ${detections.length} faces`);
 
           if (detections.length > 0) {
             setVerificationStatus("Face detected and verified!");
@@ -366,8 +367,6 @@ const Profile = () => {
   };
 
   const stopCamera = () => {
-    console.log("Stopping camera...");
-
     // Clear detection interval
     if (detectionInterval) {
       clearInterval(detectionInterval);
@@ -380,7 +379,6 @@ const Profile = () => {
       const tracks = stream.getTracks();
       tracks.forEach((track) => {
         track.stop();
-        console.log(`Stopped ${track.kind} track`);
       });
       videoRef.current.srcObject = null;
     }
@@ -445,7 +443,7 @@ const Profile = () => {
         const imageUrl = response.data.data.url;
 
         await axios.put(
-          "https://fly-book-server-lzu4.onrender.com/profile/update",
+          "https://api.flybook.com.bd/profile/update",
           { profileImageUrl: imageUrl },
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -491,10 +489,9 @@ const Profile = () => {
 
       if (response.data.success) {
         const imageUrl = response.data.data.url;
-        console.log(imageUrl);
 
         await axios.put(
-          "https://fly-book-server-lzu4.onrender.com/profile/cover/update",
+          "https://api.flybook.com.bd/profile/cover/update",
           { coverImageUrl: imageUrl },
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -563,6 +560,96 @@ const Profile = () => {
     ...user, // Spread to include any other properties
   };
 
+  const fetchWithdrawHistory = async () => {
+    setIsFetchingWithdrawHistory(true);
+    try {
+      const response = await axiosPublic.get('/user-withdraw-history');
+      if (response.data.success) {
+        setWithdrawHistory(response.data.history);
+      }
+    } catch (error) {
+      console.error('Error fetching withdraw history:', error);
+    } finally {
+      setIsFetchingWithdrawHistory(false);
+    }
+  };
+
+  const handleWithdrawSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!withdrawData.amount || Number(withdrawData.amount) <= 0) {
+      toast.error("Please enter a valid amount");
+      return;
+    }
+
+    if (Number(withdrawData.amount) > (safeUser?.flyWallet || 0)) {
+      toast.error("Insufficient balance");
+      return;
+    }
+
+    // Validation for methods
+    if (withdrawData.method === 'bKash' || withdrawData.method === 'Nagad') {
+      if (!withdrawData.phoneNumber || withdrawData.phoneNumber.length !== 11) {
+        toast.error("Enter a valid 11-digit phone number");
+        return;
+      }
+    } else if (withdrawData.method === 'Bank') {
+      if (!withdrawData.accountName || !withdrawData.accountNumber || !withdrawData.bankName || !withdrawData.branchName) {
+        toast.error("Please fill in all required bank details");
+        return;
+      }
+    }
+
+    setIsSubmittingWithdraw(true);
+    try {
+      const submissionData = {
+        amount: Number(withdrawData.amount),
+        method: withdrawData.method,
+        methodDetails: withdrawData.method === 'Bank' ? {
+          accountName: withdrawData.accountName,
+          accountNumber: withdrawData.accountNumber,
+          bankName: withdrawData.bankName,
+          branchName: withdrawData.branchName,
+          routingNumber: withdrawData.routingNumber
+        } : {
+          phoneNumber: withdrawData.phoneNumber
+        }
+      };
+
+      const response = await axiosPublic.post('/user-withdraw', submissionData);
+      if (response.data.success) {
+        Swal.fire({
+          icon: 'success',
+          title: 'Withdrawal Requested',
+          text: 'Your withdrawal request has been submitted for approval.',
+          confirmButtonColor: '#4f46e5'
+        });
+        setIsWithdrawModalOpen(false);
+        setWithdrawData({
+          amount: '',
+          method: 'bKash',
+          phoneNumber: '',
+          accountName: '',
+          accountNumber: '',
+          bankName: '',
+          branchName: '',
+          routingNumber: ''
+        });
+        refetch();
+        fetchWithdrawHistory();
+      }
+    } catch (error) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Withdrawal Failed',
+        text: error.response?.data?.message || 'Something went wrong',
+        confirmButtonColor: '#4f46e5'
+      });
+    } finally {
+      setIsSubmittingWithdraw(false);
+    }
+  };
+
 
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
@@ -578,7 +665,7 @@ const Profile = () => {
 
     try {
       const response = await axios.put(
-        "https://fly-book-server-lzu4.onrender.com/profile/updateDetails",
+        "https://api.flybook.com.bd/profile/updateDetails",
         updateDetails,
         {
           headers: {
@@ -609,7 +696,7 @@ const Profile = () => {
       const updateDetails = { userLocation: { latitude, longitude } };
 
       const response = await axios.put(
-        "https://fly-book-server-lzu4.onrender.com/profile/updateDetails/location",
+        "https://api.flybook.com.bd/profile/updateDetails/location",
         updateDetails,
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -1035,7 +1122,7 @@ const Profile = () => {
                       <span className=" text-2xl lg:text-[28px] text-gray-400">
                         👤
                       </span>
-                      <span className=" text-sm "> Referred by </span>
+                      <span className=" text-sm "> Affiliate By </span>
                       {safeUser.referrerId ? (
                         <Link
                           to={`/profile/${safeUser.referrerId}`}
@@ -1232,6 +1319,15 @@ const Profile = () => {
                           <p className="text-white text-2xl lg:text-3xl font-bold">
                             {parseFloat(safeUser.wallet || 0).toFixed(2)}
                           </p>
+                          <button
+                            onClick={() => {
+                              setIsWithdrawModalOpen(true);
+                              fetchWithdrawHistory();
+                            }}
+                            className="mt-2 bg-white text-green-600 px-3 py-1 rounded-full text-xs font-bold hover:bg-gray-100 transition-colors"
+                          >
+                            Withdraw Points
+                          </button>
                         </div>
                         <div className="text-white text-3xl lg:text-4xl">
                           💳
@@ -1308,10 +1404,10 @@ const Profile = () => {
               </div>
             </div>
 
-            {/* Referred Users Section */}
+            {/* Affiliate Users Section */}
             <div className="bg-gray-50 p-3 rounded-xl mt-3">
               <h1 className="text-xl lg:text-2xl font-medium py-1 lg:py-2 mb-2 border-b-2">
-                Referred Users
+                Affiliate Users
               </h1>
               {loadingReferred ? (
                 <div className="flex justify-center py-4">
@@ -1344,7 +1440,7 @@ const Profile = () => {
                     </div>
                   ) : (
                     <p className="text-center text-gray-500 py-4">
-                      No referred users yet
+                      No affiliate users yet
                     </p>
                   )}
                   {referredUsers.length > 0 && (
@@ -1567,6 +1663,197 @@ const Profile = () => {
                     "Update Post"
                   )}
                 </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Withdraw Modal */}
+      {isWithdrawModalOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 backdrop-blur-md bg-black/40 animate-in fade-in duration-300">
+          <div onClick={(e) => e.stopPropagation()} className="bg-white/95 backdrop-blur-2xl w-full max-w-2xl rounded-[2.5rem] shadow-2xl border border-white/20 overflow-hidden animate-in zoom-in-95 duration-300 my-8 flex flex-col max-h-[90vh]">
+            {/* Modal Header */}
+            <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white flex-shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 bg-emerald-600 rounded-2xl text-white shadow-lg shadow-emerald-200">
+                  <Download className="w-5 h-5 rotate-180" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-gray-900 tracking-tight">Request Withdrawal</h3>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-1">Cash Out Points</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setIsWithdrawModalOpen(false)}
+                className="p-2 hover:bg-gray-100 rounded-full transition-all active:scale-90"
+              >
+                <X className="w-6 h-6 text-gray-400" />
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto custom-scrollbar">
+              <form onSubmit={handleWithdrawSubmit} className="space-y-6">
+                {/* Amount Input */}
+                <div className="space-y-2">
+                  <label className="text-xs font-black text-gray-500 uppercase tracking-widest px-1">Withdraw Amount</label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      value={withdrawData.amount}
+                      onChange={(e) => setWithdrawData({ ...withdrawData, amount: e.target.value })}
+                      className="w-full px-4 py-4 bg-white border-2 border-gray-200 rounded-2xl focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none transition-all font-semibold text-gray-800 placeholder:text-gray-400"
+                      placeholder="Enter amount"
+                      required
+                    />
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                      <Coins className="w-4 h-4 text-yellow-500" />
+                      <span className="font-bold text-gray-500 text-sm">Points</span>
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-500 font-medium px-1">
+                    Available Balance: <span className="font-bold text-emerald-600">{(safeUser?.wallet || 0).toFixed(2)}</span> Points
+                  </p>
+                </div>
+
+                {/* Method Selection */}
+                <div className="space-y-2">
+                  <label className="text-xs font-black text-gray-500 uppercase tracking-widest px-1">Withdrawal Method</label>
+                  <div className="grid grid-cols-3 gap-3">
+                    {['bKash', 'Nagad', 'Bank'].map((method) => (
+                      <button
+                        key={method}
+                        type="button"
+                        onClick={() => setWithdrawData({ ...withdrawData, method })}
+                        className={`py-3 rounded-xl font-bold text-sm border-2 transition-all ${withdrawData.method === method
+                          ? 'border-emerald-500 bg-emerald-50 text-emerald-700 shadow-md'
+                          : 'border-gray-100 bg-gray-50 text-gray-500 hover:border-gray-200'
+                          }`}
+                      >
+                        {method}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Method Specific Fields */}
+                {(withdrawData.method === 'bKash' || withdrawData.method === 'Nagad') ? (
+                  <div className="animate-in slide-in-from-top-2 duration-300">
+                    <label className="text-xs font-black text-gray-500 uppercase tracking-widest px-1">{withdrawData.method} Number</label>
+                    <input
+                      type="tel"
+                      value={withdrawData.phoneNumber}
+                      onChange={(e) => setWithdrawData({ ...withdrawData, phoneNumber: e.target.value })}
+                      className="w-full px-4 py-4 bg-white border-2 border-gray-200 rounded-2xl focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none transition-all font-semibold text-gray-800 placeholder:text-gray-400 mt-2"
+                      placeholder="01XXXXXXXXX"
+                      maxLength="11"
+                      required
+                    />
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in slide-in-from-top-2 duration-300">
+                    <div className="space-y-2">
+                      <label className="text-xs font-black text-gray-500 uppercase tracking-widest px-1">Account Name</label>
+                      <input
+                        type="text"
+                        value={withdrawData.accountName}
+                        onChange={(e) => setWithdrawData({ ...withdrawData, accountName: e.target.value })}
+                        className="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-xl focus:border-emerald-500 outline-none font-semibold text-sm"
+                        placeholder="Enter account name"
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-black text-gray-500 uppercase tracking-widest px-1">Account Number</label>
+                      <input
+                        type="text"
+                        value={withdrawData.accountNumber}
+                        onChange={(e) => setWithdrawData({ ...withdrawData, accountNumber: e.target.value })}
+                        className="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-xl focus:border-emerald-500 outline-none font-semibold text-sm"
+                        placeholder="Enter account number"
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-black text-gray-500 uppercase tracking-widest px-1">Bank Name</label>
+                      <input
+                        type="text"
+                        value={withdrawData.bankName}
+                        onChange={(e) => setWithdrawData({ ...withdrawData, bankName: e.target.value })}
+                        className="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-xl focus:border-emerald-500 outline-none font-semibold text-sm"
+                        placeholder="Enter bank name"
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-black text-gray-500 uppercase tracking-widest px-1">Branch Name</label>
+                      <input
+                        type="text"
+                        value={withdrawData.branchName}
+                        onChange={(e) => setWithdrawData({ ...withdrawData, branchName: e.target.value })}
+                        className="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-xl focus:border-emerald-500 outline-none font-semibold text-sm"
+                        placeholder="Enter branch name"
+                        required
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isSubmittingWithdraw}
+                  className="w-full py-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl font-black text-base shadow-xl shadow-emerald-200 hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:bg-gray-400 disabled:shadow-none disabled:scale-100"
+                >
+                  {isSubmittingWithdraw ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      Submitting Request...
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-5 h-5 rotate-180" />
+                      Submit Withdrawal Request
+                    </>
+                  )}
+                </button>
+              </form>
+
+              {/* Withdrawal History Section */}
+              <div className="mt-8 border-t border-gray-100 pt-6">
+                <h4 className="flex items-center gap-2 text-sm font-black text-gray-900 uppercase tracking-widest mb-4">
+                  <History className="w-4 h-4 text-emerald-600" />
+                  Withdrawal History
+                </h4>
+
+                <div className="space-y-3 pr-1">
+                  {isFetchingWithdrawHistory ? (
+                    <div className="py-8 flex justify-center">
+                      <Loader2 className="w-6 h-6 animate-spin text-emerald-600" />
+                    </div>
+                  ) : withdrawHistory.length > 0 ? (
+                    withdrawHistory.slice(0, 5).map((w, idx) => (
+                      <div key={idx} className="bg-gray-50 border border-gray-100 rounded-2xl p-4 flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <div className={`p-2 rounded-xl flex-shrink-0 ${w.status === 'pending' ? 'bg-yellow-100 text-yellow-600' :
+                            w.status === 'approved' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
+                            }`}>
+                            <Coins className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <p className="font-bold text-gray-900 text-sm">{w.amount} Points</p>
+                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">{w.method} • {new Date(w.createdAt).toLocaleDateString()}</p>
+                          </div>
+                        </div>
+                        <div className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest flex-shrink-0 ${w.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+                          w.status === 'approved' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                          }`}>
+                          {w.status}
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-center text-gray-400 text-xs py-10 font-medium">No withdrawal requests found.</p>
+                  )}
+                </div>
               </div>
             </div>
           </div>

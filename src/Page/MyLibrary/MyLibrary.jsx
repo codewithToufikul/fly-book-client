@@ -75,27 +75,27 @@ const MyLibrary = () => {
       navigator.geolocation.getCurrentPosition(
         async (position) => {
           const { latitude, longitude } = position.coords;
-          
+
           try {
             // Reverse geocoding to get address from coordinates
             const response = await fetch(
               `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
             );
             const locationData = await response.json();
-            
+
             const locationInfo = {
-    type: "Point",
-    coordinates: [longitude, latitude]
+              type: "Point",
+              coordinates: [longitude, latitude]
             };
-            
+
             setIsGettingLocation(false);
             resolve(locationInfo);
           } catch (error) {
             console.error("Error getting address:", error);
             // Fallback to just coordinates if reverse geocoding fails
             const locationInfo = {
-    type: "Point",
-    coordinates: [longitude, latitude]
+              type: "Point",
+              coordinates: [longitude, latitude]
             };
             setIsGettingLocation(false);
             resolve(locationInfo);
@@ -104,7 +104,7 @@ const MyLibrary = () => {
         (error) => {
           setIsGettingLocation(false);
           let errorMessage = "Unable to get location";
-          
+
           switch (error.code) {
             case error.PERMISSION_DENIED:
               errorMessage = "Location access denied by user";
@@ -119,7 +119,7 @@ const MyLibrary = () => {
               errorMessage = "An unknown error occurred";
               break;
           }
-          
+
           reject(new Error(errorMessage));
         },
         {
@@ -152,7 +152,7 @@ const MyLibrary = () => {
       formData.append("image", bookData.image);
 
       toast.loading('Uploading book...', { id: 'upload' });
-      
+
       const res = await fetch(
         `https://api.imgbb.com/1/upload?key=${IMG_BB_API_KEY}`,
         {
@@ -172,7 +172,7 @@ const MyLibrary = () => {
           currentTime: currentTime,
           location: locationInfo, // Add location information
         };
-        
+
         try {
           await axiosPublic.post(
             "/books/add",
@@ -182,7 +182,6 @@ const MyLibrary = () => {
           toast.success("Book Added with location!", { id: 'upload' });
           window.location.reload();
         } catch (error) {
-          console.log(error);
           toast.error("Failed to add book", { id: 'upload' });
         }
       } else {
@@ -191,19 +190,19 @@ const MyLibrary = () => {
       }
     } catch (locationError) {
       console.error("Location error:", locationError);
-      
+
       // Ask user if they want to continue without location
       const continueWithoutLocation = window.confirm(
         `Unable to get location: ${locationError.message}\n\nDo you want to add the book without location information?`
       );
-      
+
       if (continueWithoutLocation) {
         // Proceed without location
         const formData = new FormData();
         formData.append("image", bookData.image);
 
         toast.loading('Uploading book...', { id: 'upload' });
-        
+
         try {
           const res = await fetch(
             `https://api.imgbb.com/1/upload?key=${IMG_BB_API_KEY}`,
@@ -224,7 +223,7 @@ const MyLibrary = () => {
               currentTime: currentTime,
               location: null, // No location data
             };
-            
+
             await axiosPublic.post(
               "/books/add",
               { bookAllData },
@@ -234,7 +233,6 @@ const MyLibrary = () => {
             window.location.reload();
           }
         } catch (error) {
-          console.log(error);
           toast.error("Failed to add book", { id: 'upload' });
         }
       } else {
@@ -311,8 +309,8 @@ const MyLibrary = () => {
                         isActive
                           ? "btn bg-gray-50"
                           : isPending
-                          ? "pending"
-                          : "btn bg-white"
+                            ? "pending"
+                            : "btn bg-white"
                       }
                       to={"/my-library"}
                     >
@@ -336,8 +334,8 @@ const MyLibrary = () => {
                         isActive
                           ? "btn bg-gray-200"
                           : isPending
-                          ? "pending"
-                          : "btn bg-white"
+                            ? "pending"
+                            : "btn bg-white"
                       }
                       to={"/my-library/book-request"}
                     >
@@ -349,13 +347,13 @@ const MyLibrary = () => {
                   </li>
                   <li>
                     <NavLink
-                    className={({ isActive, isPending }) =>
-                  isActive
-                    ? "btn bg-gray-200"
-                    : isPending
-                    ? "pending"
-                    : "btn bg-white"
-                }
+                      className={({ isActive, isPending }) =>
+                        isActive
+                          ? "btn bg-gray-200"
+                          : isPending
+                            ? "pending"
+                            : "btn bg-white"
+                      }
                       to={"/my-library/my-request"}
                     >
                       <span className="text-lg">
@@ -366,13 +364,13 @@ const MyLibrary = () => {
                   </li>
                   <li className=" flex justify-end">
                     <NavLink
-                    className={({ isActive, isPending }) =>
-                  isActive
-                    ? "btn bg-gray-200"
-                    : isPending
-                    ? "pending"
-                    : "btn bg-white"
-                }
+                      className={({ isActive, isPending }) =>
+                        isActive
+                          ? "btn bg-gray-200"
+                          : isPending
+                            ? "pending"
+                            : "btn bg-white"
+                      }
                       to={"/my-library/transfer-history"}
                     >
                       <span className="text-xl">
@@ -417,12 +415,12 @@ const MyLibrary = () => {
               <li className="">
                 <NavLink
                   className={({ isActive, isPending }) =>
-                  isActive
-                    ? "btn flex justify-start bg-gray-200"
-                    : isPending
-                    ? "pending"
-                    : "btn flex justify-start bg-white"
-                }
+                    isActive
+                      ? "btn flex justify-start bg-gray-200"
+                      : isPending
+                        ? "pending"
+                        : "btn flex justify-start bg-white"
+                  }
                   to={"/my-library"}
                 >
                   <span className="text-xl lg:text-2xl">
@@ -433,13 +431,13 @@ const MyLibrary = () => {
               </li>
               <li className="">
                 <NavLink
-                className={({ isActive, isPending }) =>
-                  isActive
-                    ? "btn flex justify-start bg-gray-200"
-                    : isPending
-                    ? "pending"
-                    : "btn flex justify-start bg-white"
-                }
+                  className={({ isActive, isPending }) =>
+                    isActive
+                      ? "btn flex justify-start bg-gray-200"
+                      : isPending
+                        ? "pending"
+                        : "btn flex justify-start bg-white"
+                  }
                   to={"/my-onindo-library"}
                 >
                   <span className="text-xl">
@@ -450,13 +448,13 @@ const MyLibrary = () => {
               </li>
               <li>
                 <NavLink
-                className={({ isActive, isPending }) =>
-                  isActive
-                    ? "btn flex justify-start bg-gray-200"
-                    : isPending
-                    ? "pending"
-                    : "btn flex justify-start bg-white"
-                }
+                  className={({ isActive, isPending }) =>
+                    isActive
+                      ? "btn flex justify-start bg-gray-200"
+                      : isPending
+                        ? "pending"
+                        : "btn flex justify-start bg-white"
+                  }
                   to={"/my-library/book-request"}
                 >
                   <span className="text-lg">
@@ -467,13 +465,13 @@ const MyLibrary = () => {
               </li>
               <li>
                 <NavLink
-                className={({ isActive, isPending }) =>
-                  isActive
-                    ? "btn flex justify-start bg-gray-200"
-                    : isPending
-                    ? "pending"
-                    : "btn flex justify-start bg-white"
-                }
+                  className={({ isActive, isPending }) =>
+                    isActive
+                      ? "btn flex justify-start bg-gray-200"
+                      : isPending
+                        ? "pending"
+                        : "btn flex justify-start bg-white"
+                  }
                   to={"/my-library/my-request"}
                 >
                   <span className="text-lg">
@@ -484,13 +482,13 @@ const MyLibrary = () => {
               </li>
               <li className="">
                 <NavLink
-                className={({ isActive, isPending }) =>
-                  isActive
-                    ? "btn flex justify-start bg-gray-200"
-                    : isPending
-                    ? "pending"
-                    : "btn flex justify-start bg-white"
-                }
+                  className={({ isActive, isPending }) =>
+                    isActive
+                      ? "btn flex justify-start bg-gray-200"
+                      : isPending
+                        ? "pending"
+                        : "btn flex justify-start bg-white"
+                  }
                   to={"/my-library/transfer-history"}
                 >
                   <span className="text-xl">
@@ -523,7 +521,7 @@ const MyLibrary = () => {
                 <h3 className="font-medium text-center text-lg">
                   Add a Book to Your Library
                 </h3>
-                
+
                 {/* Location info notice */}
                 <div className="alert alert-info mt-2 mb-4">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" className="stroke-current shrink-0 w-6 h-6">
@@ -590,7 +588,7 @@ const MyLibrary = () => {
                   <option>15 days</option>
                   <option>30 days</option>
                 </select>
-                
+
                 <label className="block mb-2 mt-4 text-sm font-normal text-gray-900">
                   Upload your Book Image
                 </label>

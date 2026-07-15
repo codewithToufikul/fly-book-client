@@ -17,6 +17,10 @@ import DownNav from "../../../Components/DownNav/DownNav";
 import { useNavigate } from "react-router";
 import usePublicAxios from "../../../Hooks/usePublicAxios";
 import toast from "react-hot-toast";
+import AdsterraNativeBanner from "../../../Components/AdsterraNativeBanner";
+import AdsterraBanner300 from "../../../Components/AdsterraBanner300";
+import AdsterraMobile320x50 from "../../../Components/AdsterraMobile320x50";
+import Adsterra160x300 from "../../../Components/Adsterra160x300";
 
 const CommunitiesHome = () => {
   const [favorites, setFavorites] = useState(new Set());
@@ -275,13 +279,12 @@ const CommunitiesHome = () => {
     try {
       await axiosPublic.post(
         "/community-create",
-        {communityData},
+        { communityData },
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
     } catch (error) {
-      console.log(error.message);
       toast.error("Failed to create Commu");
     }
     setShowCreateModal(false);
@@ -308,7 +311,7 @@ const CommunitiesHome = () => {
             if (active && mine.data?.success) {
               setMyCommunities(mine.data.data || []);
             }
-          } catch {}
+          } catch { }
         }
       } catch (e) {
         console.error(e);
@@ -378,193 +381,235 @@ const CommunitiesHome = () => {
         </div>
 
         {/* Search and Filters */}
-        <div className="max-w-6xl mx-auto px-4 py-6">
-          {/* My Communities */}
-          {token && myCommunities.length > 0 && (
-            <div className="mb-10">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-semibold">My Communities</h2>
-                <button
-                  onClick={() => navigate("/community-create")}
-                  className="text-sm text-gray-600 hover:text-gray-900"
-                >
-                  Create new
-                </button>
+        <div className="max-w-[1400px] mx-auto px-4 py-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            {/* Left Sidebar Ad */}
+            <div className="hidden xl:block xl:col-span-2">
+              <div className="sticky top-8">
+                <Adsterra160x300 />
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {myCommunities.map((c) => (
-                  <div key={c._id} className="bg-white border border-gray-100 rounded-xl overflow-hidden">
-                    {c.coverImage && (
-                      <div className="h-24 overflow-hidden">
-                        <img src={c.coverImage} alt={c.name} className="w-full h-full object-cover" />
+            </div>
+
+            {/* Main Content Area */}
+            <div className="lg:col-span-9 xl:col-span-7">
+
+              {/* 🎯 AD PLACEMENT 1: Top Native Banner */}
+              <div className="mb-8">
+                <AdsterraNativeBanner />
+              </div>
+              {/* My Communities */}
+              {token && myCommunities.length > 0 && (
+                <div className="mb-10">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-semibold">My Communities</h2>
+                    <button
+                      onClick={() => navigate("/community-create")}
+                      className="text-sm text-gray-600 hover:text-gray-900"
+                    >
+                      Create new
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {myCommunities.map((c) => (
+                      <div key={c._id} className="bg-white border border-gray-100 rounded-xl overflow-hidden">
+                        {c.coverImage && (
+                          <div className="h-24 overflow-hidden">
+                            <img src={c.coverImage} alt={c.name} className="w-full h-full object-cover" />
+                          </div>
+                        )}
+                        <div className="p-4 flex items-start gap-3">
+                          {c.logo && <img src={c.logo} alt={c.name} className="w-10 h-10 rounded-full object-cover" />}
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <div className="font-medium truncate">{c.name}</div>
+                              {c.isVerified && <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">Verified</span>}
+                            </div>
+                            <div className="text-xs text-gray-500 line-clamp-2">{c.description}</div>
+                            <div className="mt-2 flex items-center justify-between">
+                              <div className="text-xs text-gray-500">Members: {c.membersCount || 0}</div>
+                              <button
+                                onClick={() => navigate(`/community/${c._id}`)}
+                                className="px-3 py-1.5 rounded-full bg-gray-900 text-white text-xs"
+                              >
+                                Visit
+                              </button>
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                    )}
-                    <div className="p-4 flex items-start gap-3">
-                      {c.logo && <img src={c.logo} alt={c.name} className="w-10 h-10 rounded-full object-cover" />}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <div className="font-medium truncate">{c.name}</div>
-                          {c.isVerified && <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">Verified</span>}
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="flex flex-col md:flex-row gap-4 mb-8">
+                <div className="relative flex-1">
+                  <Search
+                    size={20}
+                    className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Search communities..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  />
+                </div>
+                <div className="flex gap-2 overflow-x-auto">
+                  {categories.map((category) => (
+                    <button
+                      key={category.id}
+                      onClick={() => setSelectedCategory(category.id)}
+                      className={`flex items-center gap-2 px-4 py-3 rounded-full whitespace-nowrap transition-colors ${selectedCategory === category.id
+                        ? "bg-gray-900 text-white"
+                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                        }`}
+                    >
+                      <category.icon size={16} />
+                      {category.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Communities Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredCommunities.map((community) => (
+                  <div
+                    key={community.id}
+                    className="bg-white border border-gray-100 rounded-2xl overflow-hidden hover:shadow-lg hover:border-gray-200 transition-all duration-300 group"
+                  >
+                    {/* Cover Image */}
+                    <div className="relative h-32 overflow-hidden">
+                      <img
+                        src={community.coverImage}
+                        alt={community.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      {community.trending && (
+                        <div className="absolute top-3 left-3 bg-red-500 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
+                          <TrendingUp size={12} />
+                          Trending
                         </div>
-                        <div className="text-xs text-gray-500 line-clamp-2">{c.description}</div>
-                        <div className="mt-2 flex items-center justify-between">
-                          <div className="text-xs text-gray-500">Members: {c.membersCount || 0}</div>
-                          <button
-                            onClick={() => navigate(`/community/${c._id}`)}
-                            className="px-3 py-1.5 rounded-full bg-gray-900 text-white text-xs"
-                          >
-                            Visit
-                          </button>
+                      )}
+                      <div className="absolute top-3 right-3 flex gap-2">
+                        <button
+                          onClick={() => toggleFavorite(community.id)}
+                          className={`p-2 rounded-full backdrop-blur-sm transition-colors ${favorites.has(community.id)
+                            ? "bg-red-500 text-white"
+                            : "bg-white/80 text-gray-600 hover:bg-white"
+                            }`}
+                        >
+                          <Heart
+                            size={16}
+                            fill={
+                              favorites.has(community.id) ? "currentColor" : "none"
+                            }
+                          />
+                        </button>
+                        <button
+                          onClick={() => handleShare(community)}
+                          className="p-2 rounded-full bg-white/80 text-gray-600 hover:bg-white backdrop-blur-sm transition-colors"
+                        >
+                          <Share2 size={16} />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Content */}
+                    <div className="p-6">
+                      {/* Logo and Title */}
+                      <div className="flex items-start gap-4 mb-4">
+                        <img
+                          src={community.logo}
+                          alt={community.name}
+                          className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="text-lg font-semibold text-gray-900 truncate">
+                              {community.name}
+                            </h3>
+                            {community.isVerified && (
+                              <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
+                                <div className="w-2 h-2 bg-white rounded-full"></div>
+                              </div>
+                            )}
+                          </div>
+                          <p className="text-sm text-gray-600 line-clamp-2">
+                            {community.description}
+                          </p>
                         </div>
+                      </div>
+
+                      {/* Member Count */}
+                      <div className="flex items-center text-gray-500 mb-6">
+                        <Users size={16} className="mr-2" />
+                        <span className="text-sm">
+                          {formatMemberCount(community.memberCount)} members
+                        </span>
+                      </div>
+
+                      {/* Actions */}
+                      <div className="flex gap-3">
+                        <button
+                          onClick={() => navigate(`/community/${community.id}`)}
+                          className="flex-1 bg-gray-900 text-white py-2.5 px-4 rounded-full hover:bg-gray-800 transition-colors font-medium text-sm"
+                        >
+                          View
+                        </button>
+                        <button
+                          onClick={() => navigate(`/community/${community.id}`)}
+                          className="flex-1 border border-gray-200 text-gray-700 py-2.5 px-4 rounded-full hover:border-gray-300 hover:bg-gray-50 transition-colors font-medium text-sm"
+                        >
+                          Preview
+                        </button>
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
-            </div>
-          )}
-          <div className="flex flex-col md:flex-row gap-4 mb-8">
-            <div className="relative flex-1">
-              <Search
-                size={20}
-                className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"
-              />
-              <input
-                type="text"
-                placeholder="Search communities..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
-              />
-            </div>
-            <div className="flex gap-2 overflow-x-auto">
-              {categories.map((category) => (
-                <button
-                  key={category.id}
-                  onClick={() => setSelectedCategory(category.id)}
-                  className={`flex items-center gap-2 px-4 py-3 rounded-full whitespace-nowrap transition-colors ${
-                    selectedCategory === category.id
-                      ? "bg-gray-900 text-white"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                  }`}
-                >
-                  <category.icon size={16} />
-                  {category.name}
-                </button>
-              ))}
-            </div>
-          </div>
 
-          {/* Communities Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCommunities.map((community) => (
-              <div
-                key={community.id}
-                className="bg-white border border-gray-100 rounded-2xl overflow-hidden hover:shadow-lg hover:border-gray-200 transition-all duration-300 group"
-              >
-                {/* Cover Image */}
-                <div className="relative h-32 overflow-hidden">
-                  <img
-                    src={community.coverImage}
-                    alt={community.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  {community.trending && (
-                    <div className="absolute top-3 left-3 bg-red-500 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
-                      <TrendingUp size={12} />
-                      Trending
-                    </div>
+              {(filteredCommunities.length === 0 || loading) && (
+                <div className="text-center py-12">
+                  {loading ? (
+                    <p className="text-gray-500 text-lg">Loading communities...</p>
+                  ) : (
+                    <p className="text-gray-500 text-lg">
+                      No communities found matching your criteria.
+                    </p>
                   )}
-                  <div className="absolute top-3 right-3 flex gap-2">
-                    <button
-                      onClick={() => toggleFavorite(community.id)}
-                      className={`p-2 rounded-full backdrop-blur-sm transition-colors ${
-                        favorites.has(community.id)
-                          ? "bg-red-500 text-white"
-                          : "bg-white/80 text-gray-600 hover:bg-white"
-                      }`}
-                    >
-                      <Heart
-                        size={16}
-                        fill={
-                          favorites.has(community.id) ? "currentColor" : "none"
-                        }
-                      />
-                    </button>
-                    <button
-                      onClick={() => handleShare(community)}
-                      className="p-2 rounded-full bg-white/80 text-gray-600 hover:bg-white backdrop-blur-sm transition-colors"
-                    >
-                      <Share2 size={16} />
-                    </button>
-                  </div>
+                </div>
+              )}
+
+              {/* 🎯 AD PLACEMENT 2: Bottom Native Banner */}
+              <div className="mt-12">
+                <AdsterraNativeBanner />
+              </div>
+
+              {/* Mobile Footer Ad */}
+              <div className="lg:hidden mt-8">
+                <AdsterraMobile320x50 />
+              </div>
+            </div>
+
+            {/* Right Sidebar Ad */}
+            <div className="hidden lg:block lg:col-span-3 xl:col-span-3">
+              <div className="sticky top-8 space-y-6">
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 flex flex-col items-center">
+                  <AdsterraBanner300 />
                 </div>
 
-                {/* Content */}
-                <div className="p-6">
-                  {/* Logo and Title */}
-                  <div className="flex items-start gap-4 mb-4">
-                    <img
-                      src={community.logo}
-                      alt={community.name}
-                      className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="text-lg font-semibold text-gray-900 truncate">
-                          {community.name}
-                        </h3>
-                        {community.isVerified && (
-                          <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
-                            <div className="w-2 h-2 bg-white rounded-full"></div>
-                          </div>
-                        )}
-                      </div>
-                      <p className="text-sm text-gray-600 line-clamp-2">
-                        {community.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Member Count */}
-                  <div className="flex items-center text-gray-500 mb-6">
-                    <Users size={16} className="mr-2" />
-                    <span className="text-sm">
-                      {formatMemberCount(community.memberCount)} members
-                    </span>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex gap-3">
-                    <button
-                      onClick={() => navigate(`/community/${community.id}`)}
-                      className="flex-1 bg-gray-900 text-white py-2.5 px-4 rounded-full hover:bg-gray-800 transition-colors font-medium text-sm"
-                    >
-                      View
-                    </button>
-                    <button
-                      onClick={() => navigate(`/community/${community.id}`)}
-                      className="flex-1 border border-gray-200 text-gray-700 py-2.5 px-4 rounded-full hover:border-gray-300 hover:bg-gray-50 transition-colors font-medium text-sm"
-                    >
-                      Preview
-                    </button>
-                  </div>
+                {/* Extra Community Stats or Info could go here */}
+                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100">
+                  <h3 className="font-semibold text-gray-900 mb-2">Grow with us!</h3>
+                  <p className="text-sm text-gray-600">Join thousands of members across verified communities and share your passion.</p>
                 </div>
               </div>
-            ))}
-          </div>
-
-          {(filteredCommunities.length === 0 || loading) && (
-            <div className="text-center py-12">
-              {loading ? (
-                <p className="text-gray-500 text-lg">Loading communities...</p>
-              ) : (
-                <p className="text-gray-500 text-lg">
-                  No communities found matching your criteria.
-                </p>
-              )}
             </div>
-          )}
+
+          </div>
         </div>
 
         {/* Create Community Modal */}

@@ -62,13 +62,13 @@ const ChatList = () => {
   useEffect(() => {
     const markAllMessagesAsRead = async () => {
       if (!user?.id) return;
-      
+
       try {
         // Get all chat users and mark their messages as read
         const res = await axiosPublic.get("/api/chat-users", {
           headers: { Authorization: `Bearer ${token}` }
         });
-        
+
         if (res.data.success && res.data.users) {
           // Mark messages from all chat users as read
           const markPromises = res.data.users.map(async (chatUser) => {
@@ -81,9 +81,9 @@ const ChatList = () => {
               console.error(`Error marking messages from ${chatUser._id} as read:`, error);
             }
           });
-          
+
           await Promise.all(markPromises);
-          
+
           // Update message count in Navbar and DownNav
           window.dispatchEvent(new CustomEvent('resetMessageCount'));
         }
@@ -91,7 +91,7 @@ const ChatList = () => {
         console.error("Error marking messages as read:", error);
       }
     };
-    
+
     markAllMessagesAsRead();
   }, [user?.id, axiosPublic, token]);
 
@@ -101,9 +101,9 @@ const ChatList = () => {
 
     // Listen for user online/offline status updates
     socket.on("userOnline", (data) => {
-      setChatUsers(prev => 
-        prev.map(chatUser => 
-          chatUser._id === data.userId 
+      setChatUsers(prev =>
+        prev.map(chatUser =>
+          chatUser._id === data.userId
             ? { ...chatUser, isOnline: true }
             : chatUser
         )
@@ -111,9 +111,9 @@ const ChatList = () => {
     });
 
     socket.on("userOffline", (data) => {
-      setChatUsers(prev => 
-        prev.map(chatUser => 
-          chatUser._id === data.userId 
+      setChatUsers(prev =>
+        prev.map(chatUser =>
+          chatUser._id === data.userId
             ? { ...chatUser, isOnline: false, lastSeen: new Date() }
             : chatUser
         )
@@ -138,7 +138,7 @@ const ChatList = () => {
     try {
       const response = await axiosPublic({
         method: 'DELETE',
-        url: `https://fly-book-server-lzu4.onrender.com/api/delete-conversation/${selectedChat._id}`,
+        url: `https://api.flybook.com.bd/api/delete-conversation/${selectedChat._id}`,
         headers: {
           Authorization: `Bearer ${token}`
         }

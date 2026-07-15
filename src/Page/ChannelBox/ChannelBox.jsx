@@ -42,7 +42,7 @@ function ChannelBox() {
     useEffect(() => {
         const fetchChannelData = async () => {
             try {
-                const response = await fetch(`https://fly-book-server-lzu4.onrender.com/api/channels/${channelId}`);
+                const response = await fetch(`https://api.flybook.com.bd/api/channels/${channelId}`);
                 const data = await response.json();
                 setChannelData(data);
             } catch (error) {
@@ -61,7 +61,7 @@ function ChannelBox() {
     useEffect(() => {
         const fetchMessages = async () => {
             try {
-                const response = await fetch(`https://fly-book-server-lzu4.onrender.com/api/channels/${channelId}/messages`);
+                const response = await fetch(`https://api.flybook.com.bd/api/channels/${channelId}/messages`);
                 const data = await response.json();
                 setMessages(data.messages || []);
             } catch (error) {
@@ -146,7 +146,7 @@ function ChannelBox() {
                 timestamp: new Date().toISOString()
             };
 
-            const response = await fetch(`https://fly-book-server-lzu4.onrender.com/api/channels/${channelId}/messages`, {
+            const response = await fetch(`https://api.flybook.com.bd/api/channels/${channelId}/messages`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -180,7 +180,7 @@ function ChannelBox() {
         if (!editText.trim()) return;
 
         try {
-            const response = await fetch(`https://fly-book-server-lzu4.onrender.com/api/channels/${channelId}/messages/${messageId}`, {
+            const response = await fetch(`https://api.flybook.com.bd/api/channels/${channelId}/messages/${messageId}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -210,7 +210,7 @@ function ChannelBox() {
         if (!confirm('Are you sure you want to delete this message?')) return;
 
         try {
-            const response = await fetch(`https://fly-book-server-lzu4.onrender.com/api/channels/${channelId}/messages/${messageId}`, {
+            const response = await fetch(`https://api.flybook.com.bd/api/channels/${channelId}/messages/${messageId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${localStorage.getItem('token')}`
@@ -429,10 +429,10 @@ function ChannelBox() {
 
                                     {message.fileType === 'video' && (
                                         <div className="rounded-lg overflow-hidden">
-                                            <div className="relative bg-gray-100 rounded-lg h-32 flex items-center justify-center cursor-pointer" 
+                                            <div className="relative bg-gray-100 rounded-lg h-32 flex items-center justify-center cursor-pointer"
                                                 onClick={() => viewFullMessage(message._id)}>
                                                 <svg className="w-12 h-12 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                                                    <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+                                                    <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
                                                 </svg>
                                             </div>
                                             <div className="mt-2">
@@ -450,7 +450,7 @@ function ChannelBox() {
                                     )}
 
                                     {message.fileType === 'pdf' && (
-                                        <div 
+                                        <div
                                             onClick={() => viewFullMessage(message._id)}
                                             className="inline-flex items-center px-4 py-3 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition-colors border border-red-200 cursor-pointer"
                                         >

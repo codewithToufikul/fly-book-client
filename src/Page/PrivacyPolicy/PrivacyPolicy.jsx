@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { Shield, Eye, Lock, Users, FileText, Mail, Globe, AlertCircle, CheckCircle, Cookie, UserCheck, Database, Scale } from 'lucide-react'
+import { Shield, Eye, Lock, Users, FileText, Mail, Globe, AlertCircle, CheckCircle, Cookie, UserCheck, Database, Scale, ShieldAlert, XCircle } from 'lucide-react'
+import { Link } from 'react-router'
 import Navbar from '../../Components/Navbar/Navbar'
 import DownNav from '../../Components/DownNav/DownNav'
 
@@ -23,16 +24,16 @@ const PrivacyPolicy = () => {
                 Personal Information
               </h4>
               <p className="text-blue-700 text-sm">
-                Name, email address, date of birth, location, profile picture, and any other details you voluntarily provide.
+                Name, email address, phone number, date of birth, location, profile picture, and any other details you voluntarily provide.
               </p>
             </div>
             <div className="bg-green-50 p-6 rounded-xl border border-green-200">
               <h4 className="font-semibold text-green-800 mb-3 flex items-center">
-                <Users className="w-5 h-5 mr-2" />
-                Account Activity
+                <Shield className="w-5 h-5 mr-2" />
+                Device Permissions
               </h4>
               <p className="text-green-700 text-sm">
-                Comments, posts, messages, likes, bookmarks, and any other content you submit.
+                Access to Camera (for photos), Microphone (for calls), and Location (for nearby services) when using our mobile application.
               </p>
             </div>
             <div className="bg-purple-50 p-6 rounded-xl border border-purple-200">
@@ -41,16 +42,16 @@ const PrivacyPolicy = () => {
                 Usage Data
               </h4>
               <p className="text-purple-700 text-sm">
-                IP address, browser type, device info, time spent, features used, error logs.
+                IP address, browser type, device info, time spent, features used, and crash logs.
               </p>
             </div>
             <div className="bg-orange-50 p-6 rounded-xl border border-orange-200">
               <h4 className="font-semibold text-orange-800 mb-3 flex items-center">
                 <Cookie className="w-5 h-5 mr-2" />
-                Cookies & Similar Technologies
+                Cookies & Analytics
               </h4>
               <p className="text-orange-700 text-sm">
-                Used to remember preferences, improve user experience, and analyze traffic.
+                Used to remember preferences, improve your experience, and analyze platform traffic.
               </p>
             </div>
           </div>
@@ -58,32 +59,32 @@ const PrivacyPolicy = () => {
       )
     },
     {
-      id: 'cookie-policy',
-      title: 'Cookie Policy',
-      icon: <Cookie className="w-6 h-6" />,
+      id: 'app-permissions',
+      title: 'Mobile App Permissions',
+      icon: <Lock className="w-6 h-6" />,
       content: (
-        <div className="space-y-6">
-          <div className="bg-gradient-to-r from-amber-50 to-yellow-50 p-6 rounded-xl border border-amber-200">
-            <h4 className="font-semibold text-amber-800 mb-4">FlyBook uses cookies to:</h4>
-            <ul className="space-y-2 text-amber-700">
-              <li className="flex items-center"><CheckCircle className="w-4 h-4 mr-2 text-amber-600" />Remember login sessions</li>
-              <li className="flex items-center"><CheckCircle className="w-4 h-4 mr-2 text-amber-600" />Personalize content based on your activity</li>
-              <li className="flex items-center"><CheckCircle className="w-4 h-4 mr-2 text-amber-600" />Monitor usage analytics (via tools like Google Analytics)</li>
-              <li className="flex items-center"><CheckCircle className="w-4 h-4 mr-2 text-amber-600" />Enable basic site functionality</li>
-            </ul>
-          </div>
-          <div className="bg-gray-50 p-6 rounded-xl border border-gray-200">
-            <h4 className="font-semibold text-gray-800 mb-3">Managing Cookies:</h4>
-            <p className="text-gray-700">
-              You can choose to accept or refuse cookies through your browser settings. Please note that disabling cookies may limit some features of FlyBook.
-            </p>
+        <div className="space-y-4">
+          <p className="text-gray-700">To provide full functionality, our mobile app requires the following permissions:</p>
+          <div className="space-y-3">
+            <div className="p-4 bg-blue-50 rounded-lg">
+              <h5 className="font-bold text-blue-800">Camera & Microphone</h5>
+              <p className="text-sm text-blue-700">Used for profile photos, marketplace listings, and video/audio calling features.</p>
+            </div>
+            <div className="p-4 bg-green-50 rounded-lg">
+              <h5 className="font-bold text-green-800">Location Services</h5>
+              <p className="text-sm text-green-700">Used to show relevant jobs, products, and nearby community members.</p>
+            </div>
+            <div className="p-4 bg-purple-50 rounded-lg">
+              <h5 className="font-bold text-purple-800">Notifications</h5>
+              <p className="text-sm text-purple-700">Used to send alerts for messages, book requests, and system updates.</p>
+            </div>
           </div>
         </div>
       )
     },
     {
       id: 'how-we-use',
-      title: 'How We Use Your Information',
+      title: 'How We Use Data',
       icon: <FileText className="w-6 h-6" />,
       content: (
         <div className="space-y-4">
@@ -150,6 +151,13 @@ const PrivacyPolicy = () => {
             <Shield className="w-12 h-12 text-red-600 mx-auto mb-4" />
             <h4 className="text-xl font-bold text-red-800 mb-2">We never sell your personal information</h4>
           </div>
+          <div className="bg-purple-50 p-6 rounded-xl border border-purple-200 text-center">
+            <Link to="/delete-account" className="block hover:opacity-80 transition-opacity">
+              <XCircle className="w-12 h-12 text-purple-600 mx-auto mb-4" />
+              <h4 className="font-semibold text-purple-800 mb-2">Account Deletion</h4>
+              <p className="text-purple-700 text-sm underline decoration-purple-300">Detailed guidelines for deleting your account can be found here</p>
+            </Link>
+          </div>
           <p className="text-gray-700">We may share your data with:</p>
           <div className="space-y-3">
             {[
@@ -178,7 +186,7 @@ const PrivacyPolicy = () => {
             </p>
             <ul className="space-y-2">
               {[
-                "You own the content or have the right to share it",  
+                "You own the content or have the right to share it",
                 "You grant FlyBook a non-exclusive, royalty-free license to display and share your content within the platform",
                 "You will not post anything harmful, hateful, illegal, misleading, or sexually explicit"
               ].map((item, index) => (
@@ -202,7 +210,7 @@ const PrivacyPolicy = () => {
 
   const quickLinks = [
     { id: 'information-collect', title: 'Information We Collect' },
-    { id: 'cookie-policy', title: 'Cookie Policy' },
+    { id: 'app-permissions', title: 'App Permissions' },
     { id: 'how-we-use', title: 'How We Use Data' },
     { id: 'gdpr-compliance', title: 'GDPR Rights' },
     { id: 'sharing-info', title: 'Data Sharing' },
@@ -219,8 +227,8 @@ const PrivacyPolicy = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50">
-      <Navbar/>
-      
+      <Navbar />
+
       {/* Header Section */}
       <div className="relative bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 text-white py-20">
         <div className="absolute inset-0 bg-black/10"></div>
@@ -233,7 +241,7 @@ const PrivacyPolicy = () => {
             Your privacy and security are our top priorities at FlyBook Bangladesh
           </p>
           <div className="mt-8 text-sm text-blue-200">
-            Last updated: January 2025
+            Last updated: February 2026
           </div>
         </div>
       </div>
@@ -246,11 +254,10 @@ const PrivacyPolicy = () => {
               <button
                 key={link.id}
                 onClick={() => scrollToSection(link.id)}
-                className={`whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
-                  activeSection === link.id
-                    ? 'bg-blue-100 text-blue-700'
-                    : 'text-gray-600 hover:text-blue-600 hover:bg-blue-50'
-                }`}
+                className={`whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${activeSection === link.id
+                  ? 'bg-blue-100 text-blue-700'
+                  : 'text-gray-600 hover:text-blue-600 hover:bg-blue-50'
+                  }`}
               >
                 {link.title}
               </button>
@@ -274,11 +281,10 @@ const PrivacyPolicy = () => {
                   <button
                     key={link.id}
                     onClick={() => scrollToSection(link.id)}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors duration-200 ${
-                      activeSection === link.id
-                        ? 'bg-blue-100 text-blue-700 font-medium'
-                        : 'text-gray-600 hover:text-blue-600 hover:bg-blue-50'
-                    }`}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors duration-200 ${activeSection === link.id
+                      ? 'bg-blue-100 text-blue-700 font-medium'
+                      : 'text-gray-600 hover:text-blue-600 hover:bg-blue-50'
+                      }`}
                   >
                     {link.title}
                   </button>
@@ -298,8 +304,8 @@ const PrivacyPolicy = () => {
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">Welcome to FlyBook's Privacy Policy</h2>
               </div>
               <p className="text-gray-700 leading-relaxed text-center max-w-3xl mx-auto">
-                FlyBook is a digital platform that empowers young people through learning, creativity, and community. 
-                This Privacy Policy outlines how we collect, use, and protect your information when you visit or interact with FlyBook 
+                FlyBook is a digital platform that empowers young people through learning, creativity, and community.
+                This Privacy Policy outlines how we collect, use, and protect your information when you visit or interact with FlyBook
                 via our website or related services.
               </p>
             </div>
@@ -327,8 +333,7 @@ const PrivacyPolicy = () => {
                   <h3 className="text-xl font-bold text-gray-900">Data Retention</h3>
                 </div>
                 <p className="text-gray-700">
-                  We retain your personal data as long as your account is active or as needed for legal, operational, or security purposes. 
-                  You may request deletion of your account and associated data at any time.
+                  We retain your personal data as long as your account is active. You may request full deletion of your account and associated data by following our <Link to="/delete-account" className="text-blue-600 font-bold hover:underline">Account Deletion Guidelines</Link>.
                 </p>
               </div>
 
@@ -363,6 +368,18 @@ const PrivacyPolicy = () => {
               </div>
             </div>
 
+            {/* CSAE Safety Section */}
+            <div className="bg-red-50 rounded-2xl shadow-lg p-8 border border-red-200 text-center mb-10">
+              <ShieldAlert className="w-16 h-16 mx-auto mb-6 text-red-600" />
+              <h2 className="text-3xl font-bold text-red-900 mb-4">Child Safety (CSAE) Policy</h2>
+              <p className="text-red-700 mb-6 text-lg max-w-2xl mx-auto">
+                FlyBook is committed to a safe environment for everyone. We have zero tolerance for child sexual abuse material and exploitation.
+              </p>
+              <Link to="/csae-safety" className="inline-flex items-center px-8 py-3 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-all shadow-lg hover:shadow-red-200">
+                View CSAE Guidelines & Reporting
+              </Link>
+            </div>
+
             {/* Contact Section */}
             <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-xl p-8 text-white text-center">
               <Mail className="w-16 h-16 mx-auto mb-6 opacity-90" />
@@ -381,7 +398,7 @@ const PrivacyPolicy = () => {
       </div>
 
       <div className="mt-12">
-        <DownNav/>
+        <DownNav />
       </div>
     </div>
   )

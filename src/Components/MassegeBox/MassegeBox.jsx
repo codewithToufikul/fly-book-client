@@ -118,7 +118,7 @@ const MassegeBox = () => {
             userId: myData.id,
             senderId: userW._id,
           });
-          
+
           // Update message count in Navbar and DownNav
           window.dispatchEvent(new CustomEvent('resetMessageCount'));
         } catch (error) {
@@ -272,7 +272,6 @@ const MassegeBox = () => {
   useEffect(() => {
     if (socket) {
       socket.on("newNotification", (notification) => {
-        console.log("New Notification:", notification);
         // এখানে আপনি UI বা পুশ নোটিফিকেশন প্রদর্শন করতে পারেন
         toast.success(
           `New message from ${notification.senderId}: ${notification.messageText}`
@@ -312,7 +311,7 @@ const MassegeBox = () => {
     setDeleteLoading(true);
     try {
       const response = await fetch(
-        `https://fly-book-server-lzu4.onrender.com/api/delete-message/${messageId}`,
+        `https://api.flybook.com.bd/api/delete-message/${messageId}`,
         {
           method: "DELETE",
           headers: {

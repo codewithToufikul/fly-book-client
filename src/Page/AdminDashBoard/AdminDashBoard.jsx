@@ -2,7 +2,7 @@ import React from "react";
 import { FaCodePullRequest } from "react-icons/fa6";
 import { ImBooks } from "react-icons/im";
 import { IoLibraryOutline, IoPeopleSharp } from "react-icons/io5";
-import { MdCategory, MdEventNote, MdOutlineDoNotDisturb } from "react-icons/md";
+import { MdCategory, MdEventNote, MdOutlineDoNotDisturb, MdVerified } from "react-icons/md";
 import { TbArrowsTransferUpDown, TbBooks } from "react-icons/tb";
 import { VscGitPullRequestCreate } from "react-icons/vsc";
 import { SiAwsorganizations } from "react-icons/si";
@@ -17,7 +17,7 @@ import { GrChannel } from "react-icons/gr";
 import { PiChalkboardTeacher } from "react-icons/pi";
 import { MdOutlineBookmarkAdd } from "react-icons/md";
 import { RiUserCommunityLine } from "react-icons/ri";
-import { MapPin } from "lucide-react";
+import { MapPin, Route } from "lucide-react";
 
 const AdminDashBoard = () => {
   return (
@@ -404,6 +404,57 @@ const AdminDashBoard = () => {
                 All Coin Transfers
               </NavLink>
             </li>
+            <li>
+              <NavLink
+                className={({ isActive, isPending }) =>
+                  isActive
+                    ? "btn flex justify-start bg-gray-200"
+                    : isPending
+                      ? "pending"
+                      : "btn flex justify-start bg-white"
+                }
+                to={"/dashboard/wallate-point-withdraws"}
+              >
+                <span className="text-xl">
+                  <FaHome />
+                </span>
+                Withdraws
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                className={({ isActive, isPending }) =>
+                  isActive
+                    ? "btn flex justify-start bg-gray-200"
+                    : isPending
+                      ? "pending"
+                      : "btn flex justify-start bg-white"
+                }
+                to={"/dashboard/manage-social-response"}
+              >
+                <span className="text-xl">
+                  <MdVerified />
+                </span>
+                Manage Social Response
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                className={({ isActive, isPending }) =>
+                  isActive
+                    ? "btn flex justify-start bg-indigo-100 text-indigo-700"
+                    : isPending
+                      ? "pending"
+                      : "btn flex justify-start bg-white"
+                }
+                to={"/dashboard/book-journey"}
+              >
+                <span className="text-lg text-indigo-600">
+                  <Route size={20} />
+                </span>
+                Book Journey Map
+              </NavLink>
+            </li>
             <li className=" mt-5 border-t-2 pt-3">
               <Link
                 to={"/"}
@@ -415,6 +466,7 @@ const AdminDashBoard = () => {
                 Go Home
               </Link>
             </li>
+
           </ul>
         </div>
       </div>

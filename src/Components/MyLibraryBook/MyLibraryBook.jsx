@@ -23,7 +23,7 @@ const MyLibraryBook = () => {
   }
   const myBooksAll = allBooks.filter((book) => book.userId === user.id);
   const myBooks = myBooksAll.filter((book) => book.transfer !== "success");
-  
+
   const handleRemoveBook = async (bookId) => {
     Swal.fire({
       title: "Are you sure?",
@@ -52,7 +52,6 @@ const MyLibraryBook = () => {
             });
           }
         } catch (error) {
-          console.log(error);
           const errorMessage = error.response?.data?.message || error.response?.data?.error || "Failed to remove book. Only the original owner can delete their books.";
           Swal.fire({
             title: "Error!",
@@ -63,9 +62,9 @@ const MyLibraryBook = () => {
       }
     });
   };
-  if(myBooks.length == 0){
+  if (myBooks.length == 0) {
     return <div>
-        <h1 className=" text-lg lg:text-2xl text-center mt-5">You Have No Book in your Library!</h1>
+      <h1 className=" text-lg lg:text-2xl text-center mt-5">You Have No Book in your Library!</h1>
     </div>
   }
   return (

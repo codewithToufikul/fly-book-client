@@ -40,7 +40,6 @@ const MyOnindoAllBook = () => {
             Swal.fire("Error", res.data.message || "An error occurred", "error");
           }
         } catch (error) {
-          console.log(error);
           const errorMessage = error.response?.data?.message || error.response?.data?.error || "Failed to remove book. Only the original owner can delete their books.";
           Swal.fire("Error", errorMessage, "error");
         }

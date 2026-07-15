@@ -3,6 +3,8 @@ import Navbar from "../../Components/Navbar/Navbar";
 import DownNav from "../../Components/DownNav/DownNav";
 import { Link } from "react-router";
 import { ChevronDown, Menu, X, Clock, Globe, DollarSign, User, Star, Search, Filter, SlidersHorizontal, Tag } from "lucide-react";
+import AdsterraNativeBanner from "../../Components/AdsterraNativeBanner";
+import AdsterraMobile320x50 from "../../Components/AdsterraMobile320x50";
 
 function ELearning() {
   const [loading, setLoading] = useState(true);
@@ -59,7 +61,7 @@ function ELearning() {
     const fetchCourses = async () => {
       try {
         setLoading(true);
-        const res = await fetch('https://fly-book-server-lzu4.onrender.com/api/courses');
+        const res = await fetch('https://api.flybook.com.bd/api/courses');
         const data = await res.json();
         setCourses(data);
         setFilteredCourses(data);
@@ -82,7 +84,7 @@ function ELearning() {
     if (selectedCategory !== 'All') {
       filtered = filtered.filter(course => {
         const courseCategory = course.categories?.trim() || '';
-        
+
         // Exact match for specific category selection
         return courseCategory.toLowerCase() === selectedCategory.toLowerCase();
       });
@@ -119,13 +121,13 @@ function ELearning() {
   const getUniqueCategories = () => {
     const categories = ['All'];
     const uniqueCategories = new Set();
-    
+
     courses.forEach(course => {
       if (course.categories && course.categories.trim()) {
         uniqueCategories.add(course.categories.trim());
       }
     });
-    
+
     return [...categories, ...Array.from(uniqueCategories).sort()];
   };
 
@@ -328,6 +330,11 @@ function ELearning() {
             </div>
           </div>
         )}
+
+        {/* 🎯 AD PLACEMENT 1: Above Search/Filters */}
+        <div className="mb-8">
+          <AdsterraNativeBanner />
+        </div>
 
         {/* Mobile Search Bar */}
         <div className="md:hidden mb-4">
@@ -640,6 +647,18 @@ function ELearning() {
             ))}
           </div>
         )}
+
+        {/* 🎯 AD PLACEMENT 2: Below Courses Grid */}
+        {!loading && !error && filteredCourses.length > 0 && (
+          <div className="mt-12 mb-8">
+            <AdsterraNativeBanner />
+          </div>
+        )}
+
+        {/* Mobile Footer Ad */}
+        <div className="lg:hidden mb-8">
+          <AdsterraMobile320x50 />
+        </div>
       </div>
 
       <div className="bg-white border-t border-gray-200 mt-12">

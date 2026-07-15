@@ -493,7 +493,7 @@ const WallateShop = () => {
                                         <div className="flex items-baseline gap-3 mb-2">
                                             <Coins className="w-8 h-8 text-yellow-400" />
                                             <span className="text-4xl sm:text-5xl font-black text-white tracking-tight">
-                                                {profileUser?.flyWallet || 0}
+                                                {parseFloat(profileUser?.flyWallet || 0).toFixed(2)}
                                             </span>
                                             <span className="text-gray-400 font-bold text-lg">Points</span>
                                             <button
@@ -510,7 +510,7 @@ const WallateShop = () => {
                                         <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/5 rounded-full border border-white/10">
                                             <span className="text-gray-400 text-xs">≈</span>
                                             <span className="text-emerald-400 font-bold text-sm">
-                                                ৳{(parseFloat(profileUser?.flyWallet || 0) / 100).toFixed(2)}
+                                                ৳{(parseFloat(profileUser?.flyWallet || 0) / 1).toFixed(2)}
                                             </span>
                                         </div>
                                     </div>
@@ -1164,10 +1164,11 @@ const WallateShop = () => {
                         </div>
                     </div>
                 </div>
-            )}
+            )
+            }
 
             <DownNav />
-        </div>
+        </div >
     );
 };
 

@@ -40,8 +40,8 @@ const AdminReferralHistory = () => {
                 setPagination(response.data.pagination);
             }
         } catch (error) {
-            console.error("Error fetching referral history:", error);
-            toast.error("Failed to load referral history");
+            console.error("Error fetching affiliate history:", error);
+            toast.error("Failed to load affiliate history");
         } finally {
             setLoading(false);
         }
@@ -73,10 +73,10 @@ const AdminReferralHistory = () => {
             {/* Header */}
             <div className="mb-8">
                 <h1 className="text-3xl lg:text-4xl font-bold text-gray-800 mb-2">
-                    Referral History
+                    Affiliate History
                 </h1>
                 <p className="text-gray-600">
-                    Complete overview of all user referrals and statistics
+                    Complete overview of all user affiliates and statistics
                 </p>
             </div>
 
@@ -106,7 +106,7 @@ const AdminReferralHistory = () => {
                     <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-6 text-white shadow-lg">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-purple-100 text-sm font-medium">Referral Rate</p>
+                                <p className="text-purple-100 text-sm font-medium">Affiliate Rate</p>
                                 <h3 className="text-3xl font-bold mt-2">{statistics.referralPercentage}%</h3>
                             </div>
                             <FaTrophy className="text-5xl text-purple-200 opacity-50" />
@@ -136,7 +136,7 @@ const AdminReferralHistory = () => {
                 <div className="bg-white rounded-xl shadow-md p-6">
                     <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                         <FaTrophy className="text-yellow-500" />
-                        Top Referrers
+                        Top Affiliates
                     </h2>
                     <div className="space-y-3">
                         {statistics?.topReferrers.slice(0, 5).map((user, index) => (
@@ -168,7 +168,7 @@ const AdminReferralHistory = () => {
                 <div className="bg-white rounded-xl shadow-md p-6">
                     <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                         <FaClock className="text-green-500" />
-                        Recent Referrals
+                        Recent Affiliates
                     </h2>
                     <div className="space-y-3">
                         {statistics?.recentReferrals.slice(0, 5).map((referral) => (
@@ -183,7 +183,7 @@ const AdminReferralHistory = () => {
                                         {referral.name}
                                     </Link>
                                     <p className="text-sm text-gray-500">
-                                        Referred by{" "}
+                                        Affiliate By{" "}
                                         <Link to={`/profile/${referral.referrerId}`} className="text-blue-600 hover:underline">
                                             @{referral.referrerDetails?.userName}
                                         </Link>
@@ -227,8 +227,8 @@ const AdminReferralHistory = () => {
                         <thead className="bg-gray-100 border-b">
                             <tr>
                                 <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">User</th>
-                                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Referred By</th>
-                                <th className="px-6 py-4 text-center text-sm font-semibold text-gray-700">Referrals Made</th>
+                                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Affiliate By</th>
+                                <th className="px-6 py-4 text-center text-sm font-semibold text-gray-700">Affiliates Made</th>
                                 <th className="px-6 py-4 text-center text-sm font-semibold text-gray-700">Joined</th>
                                 <th className="px-6 py-4 text-center text-sm font-semibold text-gray-700">Details</th>
                             </tr>
@@ -270,8 +270,8 @@ const AdminReferralHistory = () => {
                                         </td>
                                         <td className="px-6 py-4 text-center">
                                             <span className={`inline-flex items-center justify-center px-3 py-1 rounded-full text-sm font-medium ${user.referralCount > 0
-                                                    ? "bg-green-100 text-green-700"
-                                                    : "bg-gray-100 text-gray-500"
+                                                ? "bg-green-100 text-green-700"
+                                                : "bg-gray-100 text-gray-500"
                                                 }`}>
                                                 {user.referralCount || 0}
                                             </span>
@@ -299,13 +299,13 @@ const AdminReferralHistory = () => {
                                         </td>
                                     </tr>
 
-                                    {/* Expanded Row - Referred Users */}
+                                    {/* Expanded Row - Affiliate Users */}
                                     {expandedUsers[user._id] && user.referredUsers.length > 0 && (
                                         <tr>
                                             <td colSpan="5" className="px-6 py-4 bg-blue-50">
                                                 <div className="ml-16">
                                                     <h4 className="font-semibold text-gray-700 mb-3">
-                                                        Users Referred by {user.name} ({user.referralCount})
+                                                        Users Affiliate By {user.name} ({user.referralCount})
                                                     </h4>
                                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                                                         {user.referredUsers.map((referred) => (

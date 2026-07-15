@@ -147,6 +147,11 @@ const FreelancerDashboard = lazy(() => import("./Jobs/FreelancerDashboard"));
 const WallateShop = lazy(() => import("./wallateShop/wallateShop"));
 const ManageLocations = lazy(() => import("./DashboardPages/ManageLocations"));
 const WallateShopManage = lazy(() => import("./DashboardPages/WallateShopManage"));
+const AdminPointWithdraw = lazy(() => import("./DashboardPages/AdminPointWithdraw"));
+const ManageSocialResponse = lazy(() => import("./DashboardPages/ManageSocialResponse"));
+const DeleteAccount = lazy(() => import("./DeleteAccount/DeleteAccount"));
+const CSAE = lazy(() => import("./CSAE/CSAE"));
+const BookJourneyMap = lazy(() => import("./BookJourneyMap/BookJourneyMap"));
 
 // Wrapper component for Suspense
 const SuspenseWrapper = ({ children }) => (
@@ -364,6 +369,22 @@ export const router = createBrowserRouter([
                     {
                         path: '/dashboard/all-coin-transfers',
                         element: <AdminRoute><PrivateRoute><SuspenseWrapper><AllCoinTransfers /></SuspenseWrapper></PrivateRoute></AdminRoute>
+                    },
+                    {
+                        path: '/dashboard/all-point-withdraws',
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AdminPaymentPage /></SuspenseWrapper></PrivateRoute></AdminRoute>
+                    },
+                    {
+                        path: '/dashboard/wallate-point-withdraws',
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><AdminPointWithdraw /></SuspenseWrapper></PrivateRoute></AdminRoute>
+                    },
+                    {
+                        path: '/dashboard/manage-social-response',
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><ManageSocialResponse /></SuspenseWrapper></PrivateRoute></AdminRoute>
+                    },
+                    {
+                        path: '/dashboard/book-journey',
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><BookJourneyMap /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     }
 
 
@@ -488,8 +509,16 @@ export const router = createBrowserRouter([
                 element: <SuspenseWrapper><PrivacyPolicy /></SuspenseWrapper>
             },
             {
+                path: '/csae-safety',
+                element: <SuspenseWrapper><CSAE /></SuspenseWrapper>
+            },
+            {
                 path: '/terms-conditions',
                 element: <SuspenseWrapper><TermsConditions /></SuspenseWrapper>
+            },
+            {
+                path: '/delete-account',
+                element: <SuspenseWrapper><DeleteAccount /></SuspenseWrapper>
             },
             {
                 path: '/post-details/:id',
@@ -575,7 +604,7 @@ export const router = createBrowserRouter([
             },
             {
                 path: '/market-dashboard',
-                element: <AdminRoute><PrivateRoute><MarketAdmin /></PrivateRoute></AdminRoute>,
+                element: <AdminRoute><PrivateRoute><SuspenseWrapper><MarketAdmin /></SuspenseWrapper></PrivateRoute></AdminRoute>,
                 children: [
                     {
                         index: true,

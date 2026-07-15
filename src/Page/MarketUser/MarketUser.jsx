@@ -55,31 +55,31 @@ const MarketUser = () => {
       axiosPublic
         .get(`/user-all/orders/${user.id}`)
         .then((res) => setOrders(res.data.orders || []))
-        .catch((err) => console.log("Error fetching orders:", err));
+        .catch((err) => toast.error(err.message));
 
       // Pending orders
       axiosPublic
         .get(`/payments/pending/${user.id}`)
         .then((res) => setPendingOrders(res.data.orders || []))
-        .catch((err) => console.log("Error fetching pending orders:", err));
+        .catch((err) => toast.error(err.message));
 
       // Confirmed orders
       axiosPublic
         .get(`/payments/confirmed/${user.id}`)
         .then((res) => setConfirmedOrders(res.data.orders || []))
-        .catch((err) => console.log("Error fetching confirmed orders:", err));
+        .catch((err) => toast.error(err.message));
 
       // Addresses
       axiosPublic
         .get(`/addresses/${user.id}`)
         .then((res) => setAddresses(res.data.addresses || []))
-        .catch((err) => console.log("Error fetching addresses:", err));
+        .catch((err) => toast.error(err.message));
 
       // Seller request status
       axiosPublic
         .get(`/seller-request/${user.id}`)
         .then((res) => setSellerRequest(res.data.request || null))
-        .catch((err) => console.log("Error fetching seller request:", err));
+        .catch((err) => toast.error(err.message));
     }
   }, [user, axiosPublic]);
 
@@ -357,11 +357,10 @@ const MarketUser = () => {
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-gray-500">Verification Status</p>
                 <span
-                  className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                    user?.verificationStatus
-                      ? "bg-green-100 text-green-800 border border-green-200"
-                      : "bg-yellow-100 text-yellow-800 border border-yellow-200"
-                  }`}
+                  className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${user?.verificationStatus
+                    ? "bg-green-100 text-green-800 border border-green-200"
+                    : "bg-yellow-100 text-yellow-800 border border-yellow-200"
+                    }`}
                 >
                   {user?.verificationStatus
                     ? "Verified"
@@ -537,22 +536,21 @@ const MarketUser = () => {
                     </div>
 
                     <span
-                      className={`inline-flex items-center px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap ${
-                        order.paymentStatus === "confirmed" &&
+                      className={`inline-flex items-center px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap ${order.paymentStatus === "confirmed" &&
                         order.orderStatus === "delivered"
-                          ? "bg-green-100 text-green-700 border border-green-200"
-                          : order.paymentStatus === "confirmed" &&
-                            order.orderStatus === "pending"
+                        ? "bg-green-100 text-green-700 border border-green-200"
+                        : order.paymentStatus === "confirmed" &&
+                          order.orderStatus === "pending"
                           ? "bg-blue-100 text-blue-700 border border-blue-200"
                           : order.paymentStatus === "pending"
-                          ? "bg-amber-100 text-amber-700 border border-amber-200"
-                          : order.orderStatus === "cancelled"
-                          ? "bg-red-100 text-red-700 border border-red-200"
-                          : "bg-gray-100 text-gray-700 border border-gray-200"
-                      }`}
+                            ? "bg-amber-100 text-amber-700 border border-amber-200"
+                            : order.orderStatus === "cancelled"
+                              ? "bg-red-100 text-red-700 border border-red-200"
+                              : "bg-gray-100 text-gray-700 border border-gray-200"
+                        }`}
                     >
                       {order.paymentStatus === "confirmed" &&
-                      order.orderStatus === "delivered" ? (
+                        order.orderStatus === "delivered" ? (
                         <>
                           <CheckCircle className="w-3 h-3 mr-1" />
                           Delivered
@@ -670,23 +668,22 @@ const MarketUser = () => {
                           {/* Item Status */}
                           <div className="mt-2">
                             <span
-                              className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                                item.itemOrderStatus === "delivered"
-                                  ? "bg-green-100 text-green-700"
-                                  : item.itemOrderStatus === "shipped"
+                              className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${item.itemOrderStatus === "delivered"
+                                ? "bg-green-100 text-green-700"
+                                : item.itemOrderStatus === "shipped"
                                   ? "bg-blue-100 text-blue-700"
                                   : item.itemOrderStatus === "pending"
-                                  ? "bg-amber-100 text-amber-700"
-                                  : "bg-gray-100 text-gray-700"
-                              }`}
+                                    ? "bg-amber-100 text-amber-700"
+                                    : "bg-gray-100 text-gray-700"
+                                }`}
                             >
                               {item.itemOrderStatus === "delivered"
                                 ? "✅ Delivered"
                                 : item.itemOrderStatus === "shipped"
-                                ? "🚚 Shipped"
-                                : item.itemOrderStatus === "pending"
-                                ? "⏳ Processing"
-                                : item.itemOrderStatus || "Processing"}
+                                  ? "🚚 Shipped"
+                                  : item.itemOrderStatus === "pending"
+                                    ? "⏳ Processing"
+                                    : item.itemOrderStatus || "Processing"}
                             </span>
                           </div>
 
@@ -826,11 +823,10 @@ const MarketUser = () => {
                                 Payment Status:
                               </span>
                               <span
-                                className={`font-medium ${
-                                  order.paymentStatus === "confirmed"
-                                    ? "text-green-600"
-                                    : "text-amber-600"
-                                }`}
+                                className={`font-medium ${order.paymentStatus === "confirmed"
+                                  ? "text-green-600"
+                                  : "text-amber-600"
+                                  }`}
                               >
                                 {order.paymentStatus === "confirmed"
                                   ? "✅ Confirmed"
@@ -1176,7 +1172,6 @@ const MarketUser = () => {
       </div>
     );
   }
-  console.log(orders);
   return (
     <div>
       <MNavbar />
@@ -1192,11 +1187,10 @@ const MarketUser = () => {
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`flex items-center space-x-3 px-4 py-3 rounded-xl w-full text-left transition-all duration-200 ${
-                        isActive
-                          ? "bg-teal-600 text-white shadow-sm"
-                          : "text-gray-700 hover:bg-gray-50 hover:text-teal-600"
-                      }`}
+                      className={`flex items-center space-x-3 px-4 py-3 rounded-xl w-full text-left transition-all duration-200 ${isActive
+                        ? "bg-teal-600 text-white shadow-sm"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-teal-600"
+                        }`}
                     >
                       <tab.icon className="w-5 h-5 flex-shrink-0" />
                       <span className="font-medium text-sm sm:text-base">
@@ -1204,11 +1198,10 @@ const MarketUser = () => {
                       </span>
                       {tab.id === "pending" && pendingOrders.length > 0 && (
                         <span
-                          className={`ml-auto px-2 py-1 text-xs rounded-full ${
-                            isActive
-                              ? "bg-white text-teal-600"
-                              : "bg-amber-100 text-amber-700"
-                          }`}
+                          className={`ml-auto px-2 py-1 text-xs rounded-full ${isActive
+                            ? "bg-white text-teal-600"
+                            : "bg-amber-100 text-amber-700"
+                            }`}
                         >
                           {pendingOrders.length}
                         </span>

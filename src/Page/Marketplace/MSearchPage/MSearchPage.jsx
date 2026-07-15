@@ -5,13 +5,15 @@ import MNavbar from "../MComponent/MNavbar";
 import { MFooter } from "../MComponent/MFooter";
 import { Search, SlidersHorizontal, Star, Heart, ShoppingCart, ArrowUpDown } from "lucide-react";
 import useCart from "../Hooks/useCart";
+import AdsterraNativeBanner from "../../../Components/AdsterraNativeBanner";
+import AdsterraMobile320x50 from "../../../Components/AdsterraMobile320x50";
 
 const MSearchPage = () => {
   const location = useLocation();
   const params = new URLSearchParams(location.search);
   const query = params.get("q");
   const axiosPublic = usePublicAxios();
-const { addToCart } = useCart();
+  const { addToCart } = useCart();
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [sortBy, setSortBy] = useState("relevance");
@@ -51,9 +53,9 @@ const { addToCart } = useCart();
     }
   });
 
-    const handleAddToCart = (product) => {
+  const handleAddToCart = (product) => {
     // product + quantity send করো, default 1
-    addToCart(product, 1); 
+    addToCart(product, 1);
     // Success/Error toast handled automatically inside hook
   };
 
@@ -74,12 +76,12 @@ const { addToCart } = useCart();
   const renderStars = (rating) => {
     const stars = [];
     const fullStars = Math.floor(rating || 0);
-    
+
     for (let i = 0; i < 5; i++) {
       stars.push(
-        <Star 
-          key={i} 
-          className={`w-3 h-3 ${i < fullStars ? 'fill-yellow-400 text-yellow-400' : 'fill-gray-200 text-gray-200'}`} 
+        <Star
+          key={i}
+          className={`w-3 h-3 ${i < fullStars ? 'fill-yellow-400 text-yellow-400' : 'fill-gray-200 text-gray-200'}`}
         />
       );
     }
@@ -101,7 +103,7 @@ const { addToCart } = useCart();
   return (
     <div className="min-h-screen bg-gray-50">
       <MNavbar />
-      
+
       {/* Search Header */}
       <div className="bg-white shadow-sm border-b mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -111,14 +113,14 @@ const { addToCart } = useCart();
               Search Results
             </h1>
           </div>
-          
+
           {query && (
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <p className="text-gray-600">
-                Showing {sortedResults.length} result{sortedResults.length !== 1 ? 's' : ''} for 
+                Showing {sortedResults.length} result{sortedResults.length !== 1 ? 's' : ''} for
                 <span className="font-semibold text-gray-900 ml-1">"{query}"</span>
               </p>
-              
+
               {/* Sort & Filter Controls */}
               <div className="flex items-center gap-3">
                 <button
@@ -128,7 +130,7 @@ const { addToCart } = useCart();
                   <SlidersHorizontal className="w-4 h-4" />
                   <span className="text-sm font-medium">Filters</span>
                 </button>
-                
+
                 <div className="flex items-center gap-2">
                   <ArrowUpDown className="w-4 h-4 text-gray-500" />
                   <select
@@ -151,6 +153,13 @@ const { addToCart } = useCart();
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* 🎯 AD PLACEMENT 1: Top Native Banner */}
+        {query && sortedResults.length > 0 && (
+          <div className="mb-8">
+            <AdsterraNativeBanner />
+          </div>
+        )}
+
         {/* No Query State */}
         {!query && (
           <div className="text-center py-16">
@@ -197,7 +206,7 @@ const { addToCart } = useCart();
                     alt={product.title || product.name}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
-                  
+
                   {/* Discount Badge */}
                   {product.discount && (
                     <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
@@ -252,6 +261,18 @@ const { addToCart } = useCart();
             ))}
           </div>
         )}
+
+        {/* 🎯 AD PLACEMENT 2: Bottom Native Banner */}
+        {query && sortedResults.length > 0 && (
+          <div className="mt-12">
+            <AdsterraNativeBanner />
+          </div>
+        )}
+
+        {/* Mobile Footer Ad */}
+        <div className="lg:hidden mt-8">
+          <AdsterraMobile320x50 />
+        </div>
       </div>
 
       <MFooter />

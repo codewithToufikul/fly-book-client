@@ -352,6 +352,26 @@ const WallateShopManage = () => {
         }
     };
 
+    const handleApprove = async (id) => {
+        const result = await Swal.fire({
+            title: 'Approve this shop?',
+            text: "This shop will be visible to all users.",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, approve it!'
+        });
+
+        if (result.isConfirmed) {
+            try {
+                await axiosPublic.put(`/api/shops/${id}`, { status: 'active' });
+                Swal.fire('Approved!', 'Shop has been approved.', 'success');
+                fetchData();
+            } catch (error) {
+                Swal.fire('Error', 'Failed to approve shop', 'error');
+            }
+        }
+    };
+
     const filteredShops = shops.filter(shop =>
         shop.shopName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         shop.shopCategory?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -408,6 +428,7 @@ const WallateShopManage = () => {
                                         <th className="px-6 py-4 font-semibold text-gray-700">Shop Info</th>
                                         <th className="px-6 py-4 font-semibold text-gray-700">Location</th>
                                         <th className="px-6 py-4 font-semibold text-gray-700">Payment %</th>
+                                        <th className="px-6 py-4 font-semibold text-gray-700">Status</th>
                                         <th className="px-6 py-4 font-semibold text-gray-700">Contact</th>
                                         <th className="px-6 py-4 font-semibold text-center text-gray-700">Actions</th>
                                     </tr>
@@ -439,8 +460,9 @@ const WallateShopManage = () => {
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
-                                                <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">
-                                                    {shop.paymentPercentage}%
+                                                <span className={`px-3 py-1 rounded-full text-xs font-bold ${shop.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+                                                    }`}>
+                                                    {shop.status || 'active'}
                                                 </span>
                                             </td>
                                             <td className="px-6 py-4 text-sm">
@@ -449,6 +471,15 @@ const WallateShopManage = () => {
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="flex justify-center gap-2">
+                                                    {shop.status === 'pending' && (
+                                                        <button
+                                                            onClick={() => handleApprove(shop._id)}
+                                                            className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                                                            title="Approve Shop"
+                                                        >
+                                                            <Check className="w-4 h-4" />
+                                                        </button>
+                                                    )}
                                                     <button onClick={() => openEditModal(shop)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"><Edit2 className="w-4 h-4" /></button>
                                                     <button onClick={() => handleDelete(shop._id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"><Trash2 className="w-4 h-4" /></button>
                                                 </div>

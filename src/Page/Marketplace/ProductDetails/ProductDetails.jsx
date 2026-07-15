@@ -18,6 +18,8 @@ import { MFooter } from "../MComponent/MFooter";
 import usePublicAxios from "../../../Hooks/usePublicAxios";
 import toast from "react-hot-toast";
 import useCart from "../Hooks/useCart";
+import AdsterraNativeBanner from "../../../Components/AdsterraNativeBanner";
+import AdsterraMobile320x50 from "../../../Components/AdsterraMobile320x50";
 
 const ProductDetails = () => {
   const { productId } = useParams();
@@ -43,7 +45,6 @@ const ProductDetails = () => {
         const res = await axiosPublic.get(`/get-product/${productId}`);
         setGetProduct(res.data.product);
       } catch (error) {
-        console.log(error);
         setError("Failed to fetch product");
         toast.error("Failed to fetch product");
       } finally {
@@ -547,6 +548,11 @@ const ProductDetails = () => {
           </div>
         </div>
 
+        {/* 🎯 AD PLACEMENT 1: Between Product and Reviews */}
+        <div className="mb-8 lg:mb-12">
+          <AdsterraNativeBanner />
+        </div>
+
         {/* Customer Reviews Section */}
         <div className="bg-white rounded-lg lg:rounded-2xl p-4 sm:p-6 lg:p-8 shadow-sm mb-8 lg:mb-12">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 lg:mb-8">
@@ -589,6 +595,11 @@ const ProductDetails = () => {
           </div>
         </div>
 
+        {/* 🎯 AD PLACEMENT 2: Between Reviews and Related Products */}
+        <div className="mb-8 lg:mb-12">
+          <AdsterraNativeBanner />
+        </div>
+
         {/* Related Products */}
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 lg:mb-8">
@@ -629,6 +640,11 @@ const ProductDetails = () => {
               </div>
             ))}
           </div>
+        </div>
+
+        {/* Mobile Footer Ad */}
+        <div className="lg:hidden mt-8">
+          <AdsterraMobile320x50 />
         </div>
       </div>
 

@@ -103,7 +103,7 @@ const BuyNowPage = () => {
       deliveryCharges,
       total,
       totalProducts,
-      maxCoinsAllowed: Math.floor(maxCoinsAllowed)
+      maxCoinsAllowed: parseFloat(maxCoinsAllowed).toFixed(2)
     };
   };
 
@@ -359,7 +359,7 @@ const BuyNowPage = () => {
                 <div className="border-t border-white/20 pt-4 mt-2">
                   <div className="flex justify-between items-center">
                     <div className="flex flex-col">
-                      <span className="text-sm opacity-80">Total Pay via {coinsUsed > 0 && (total - coinsUsed / 100) > 0 ? (paymentMethod === "COD" ? "Cash" : "Online") : (coinsUsed > 0 && (total - coinsUsed / 100) === 0 ? "FlyWallet" : "Cash")}:</span>
+                      <span className="text-sm opacity-80">Total Pay via {coinsUsed > 0 && (total - (coinsUsed / COIN_TO_TAKA_RATE)) > 0 ? (paymentMethod === "COD" ? "Cash" : "Online") : (coinsUsed > 0 && (total - (coinsUsed / COIN_TO_TAKA_RATE)) === 0 ? "FlyWallet" : "Cash")}:</span>
                       <span className="text-2xl font-black tracking-tighter">AMOUT TO PAY</span>
                     </div>
                     <span className="text-4xl font-black bg-white text-teal-900 px-4 py-2 rounded-xl shadow-lg ring-4 ring-teal-400/30">
@@ -400,7 +400,7 @@ const BuyNowPage = () => {
           </div>
 
           {/* Payment Method Selection (if remaining amount > 0) */}
-          {coinsUsed > 0 && (total - coinsUsed / 100) > 0 && (
+          {coinsUsed > 0 && (total - (coinsUsed / COIN_TO_TAKA_RATE)) > 0 && (
             <div className="mt-6 bg-white rounded-xl border-2 border-gray-200 p-6 shadow">
               <h3 className="text-lg font-semibold text-gray-800 mb-4">
                 Payment Method for Remaining ৳{(total - coinsUsed / COIN_TO_TAKA_RATE).toFixed(2)}

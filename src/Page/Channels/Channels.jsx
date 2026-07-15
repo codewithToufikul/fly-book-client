@@ -5,6 +5,10 @@ import DownNav from '../../Components/DownNav/DownNav'
 import useUser from '../../Hooks/useUser'
 import toast from 'react-hot-toast'
 import { Link } from 'react-router'
+import AdsterraNativeBanner from '../../Components/AdsterraNativeBanner'
+import AdsterraMobile320x50 from '../../Components/AdsterraMobile320x50'
+import Adsterra160x300 from '../../Components/Adsterra160x300'
+import AdsterraBanner300 from '../../Components/AdsterraBanner300'
 
 function Channels() {
   const [channels, setChannels] = useState([])
@@ -30,7 +34,7 @@ function Channels() {
     try {
       setLoading(true)
       setError(null)
-      const res = await fetch('https://fly-book-server-lzu4.onrender.com/api/channels')
+      const res = await fetch('https://api.flybook.com.bd/api/channels')
 
       if (!res.ok) {
         throw new Error(`HTTP error! status: ${res.status}`)
@@ -195,7 +199,7 @@ function Channels() {
     }
 
     try {
-      const res = await fetch('https://fly-book-server-lzu4.onrender.com/api/channels', {
+      const res = await fetch('https://api.flybook.com.bd/api/channels', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -273,149 +277,187 @@ function Channels() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
       <Navbar />
 
-      <div className='max-w-[700px] mx-auto px-4 mt-6 pb-20'>
-        {/* Header Section */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h1 className='text-xl md:text-2xl font-bold text-gray-800 flex items-center gap-2'>
-                <Hash className="w-6 h-6 text-blue-500" />
-                Channels
-              </h1>
-              <p className="text-gray-600 mt-1">
-                {filteredChannels.length} of {channels.length} channels
-              </p>
-            </div>
-            <button
-              onClick={() => setShowModal(true)}
-              className='bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-4 md:px-6 py-2 md:py-3 rounded-xl font-semibold flex items-center gap-2 transition-all duration-300 transform hover:scale-105 shadow-lg'
-            >
-              <Plus className="w-5 h-5" />
-              <span className="hidden sm:inline">Create Channel</span>
-              <span className="sm:hidden">Create</span>
-            </button>
-          </div>
+      <div className='max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-6 pb-20'>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
 
-          {/* Search and Filter */}
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search channels..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-200"
-              />
-            </div>
-
-          </div>
-        </div>
-
-        {/* Matched Address Channels Highlights */}
-        {matchedChannels.length > 0 && !searchTerm && filterType === 'all' && (
-          <div className="bg-white rounded-2xl shadow-lg border border-blue-100 p-6 mb-6 bg-gradient-to-br from-blue-50 to-indigo-50">
-            <h4 className="text-sm font-bold text-blue-600 uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="animate-pulse">📍</span> Address Matched Channels
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {matchedChannels.map(channel => (
-                <Link
-                  key={channel._id}
-                  to={`/channel/${channel._id}`}
-                  className="flex items-center gap-4 p-4 bg-white rounded-xl hover:shadow-lg transition-all group border border-transparent hover:border-blue-200 shadow-sm"
-                >
-                  <img
-                    src={channel.avatar || "https://i.ibb.co/YDyHdGX/default-channel.jpg"}
-                    alt={channel.name}
-                    className="w-12 h-12 rounded-xl object-cover ring-2 ring-blue-50 group-hover:ring-blue-200 transition-all"
-                    onError={(e) => { e.target.src = 'https://i.ibb.co/YDyHdGX/default-channel.jpg' }}
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-bold text-gray-800 truncate group-hover:text-blue-600 transition-colors">
-                      {channel.name}
-                    </p>
-                    <p className="text-xs text-gray-500 truncate mt-1">
-                      {channel.lastMessage || "Address Matched"}
-                    </p>
-                  </div>
-                  <div className="text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                </Link>
-              ))}
+          {/* Left Ad Space - Hidden on mobile and tablet */}
+          <div className="hidden lg:block lg:col-span-2">
+            <div className="sticky top-24">
+              <Adsterra160x300 />
             </div>
           </div>
-        )}
 
-        {/* Channels List */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-          {displayChannels.length > 0 || matchedChannels.length > 0 ? (
-            <>
-              {displayChannels.map((channel, index) => (
-                <Link
-                  to={`/channel/${channel._id}`}
-                  key={channel.id}
-                  className={`flex items-center gap-4 p-5 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 transition-all duration-300 cursor-pointer group ${index !== displayChannels.length - 1 ? 'border-b border-gray-100' : ''
-                    }`}
-                >
-                  <div className="relative flex-shrink-0">
-                    <img
-                      src={channel.avatar}
-                      alt={channel.name}
-                      className='w-14 h-14 rounded-2xl object-cover ring-2 ring-gray-100 group-hover:ring-blue-200 transition-all duration-300'
-                      onError={(e) => {
-                        e.target.src = 'https://i.ibb.co/YDyHdGX/default-channel.jpg'
-                      }}
-                    />
+          {/* Main Content */}
+          <div className="lg:col-span-7">
+            {/* 🎯 AD PLACEMENT 1: Top Native Banner */}
+            <div className="mb-6">
+              <AdsterraNativeBanner />
+            </div>
 
-                  </div>
-
-                  <div className='flex-1 min-w-0'>
-                    <div className='flex justify-between items-start'>
-                      <div className="flex-1 min-w-0">
-                        <h3 className='font-semibold text-gray-800 text-lg group-hover:text-blue-600 transition-colors duration-300 truncate'>
-                          {channel.name}
-                        </h3>
-                        <div className="flex items-center gap-3 mt-1">
-                        </div>
-                      </div>
-                    </div>
-                    <p className='text-gray-600 truncate mt-2 group-hover:text-gray-700 transition-colors duration-300'>
-                      {channel.lastMessage}
-                    </p>
-                    {channel.description && (
-                      <p className='text-gray-500 text-sm truncate mt-1'>
-                        {channel.description}
-                      </p>
-                    )}
-                  </div>
-                </Link>
-              ))}
-            </>
-          ) : (
-            <div className="p-12 text-center">
-              <Hash className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-600 mb-2">
-                {searchTerm || filterType !== 'all' ? 'No matching channels' : 'No channels yet'}
-              </h3>
-              <p className="text-gray-500 mb-4">
-                {searchTerm || filterType !== 'all'
-                  ? 'Try adjusting your search or filter criteria'
-                  : 'Be the first to create a channel and start the conversation!'}
-              </p>
-              {(!searchTerm && filterType === 'all') && (
+            {/* Header Section */}
+            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-6">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h1 className='text-xl md:text-2xl font-bold text-gray-800 flex items-center gap-2'>
+                    <Hash className="w-6 h-6 text-blue-500" />
+                    Channels
+                  </h1>
+                  <p className="text-gray-600 mt-1">
+                    {filteredChannels.length} of {channels.length} channels
+                  </p>
+                </div>
                 <button
                   onClick={() => setShowModal(true)}
-                  className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg"
+                  className='bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-4 md:px-6 py-2 md:py-3 rounded-xl font-semibold flex items-center gap-2 transition-all duration-300 transform hover:scale-105 shadow-lg'
                 >
-                  Create First Channel
+                  <Plus className="w-5 h-5" />
+                  <span className="hidden sm:inline">Create Channel</span>
+                  <span className="sm:hidden">Create</span>
                 </button>
+              </div>
+
+              {/* Search and Filter */}
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder="Search channels..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-200"
+                  />
+                </div>
+
+              </div>
+            </div>
+
+            {/* Matched Address Channels Highlights */}
+            {matchedChannels.length > 0 && !searchTerm && filterType === 'all' && (
+              <div className="bg-white rounded-2xl shadow-lg border border-blue-100 p-6 mb-6 bg-gradient-to-br from-blue-50 to-indigo-50">
+                <h4 className="text-sm font-bold text-blue-600 uppercase tracking-wider mb-4 flex items-center gap-2">
+                  <span className="animate-pulse">📍</span> Address Matched Channels
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {matchedChannels.map(channel => (
+                    <Link
+                      key={channel._id}
+                      to={`/channel/${channel._id}`}
+                      className="flex items-center gap-4 p-4 bg-white rounded-xl hover:shadow-lg transition-all group border border-transparent hover:border-blue-200 shadow-sm"
+                    >
+                      <img
+                        src={channel.avatar || "https://i.ibb.co/YDyHdGX/default-channel.jpg"}
+                        alt={channel.name}
+                        className="w-12 h-12 rounded-xl object-cover ring-2 ring-blue-50 group-hover:ring-blue-200 transition-all"
+                        onError={(e) => { e.target.src = 'https://i.ibb.co/YDyHdGX/default-channel.jpg' }}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-bold text-gray-800 truncate group-hover:text-blue-600 transition-colors">
+                          {channel.name}
+                        </p>
+                        <p className="text-xs text-gray-500 truncate mt-1">
+                          {channel.lastMessage || "Address Matched"}
+                        </p>
+                      </div>
+                      <div className="text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Channels List */}
+            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+              {displayChannels.length > 0 || matchedChannels.length > 0 ? (
+                <>
+                  {displayChannels.map((channel, index) => (
+                    <Link
+                      to={`/channel/${channel._id}`}
+                      key={channel.id}
+                      className={`flex items-center gap-4 p-5 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 transition-all duration-300 cursor-pointer group ${index !== displayChannels.length - 1 ? 'border-b border-gray-100' : ''
+                        }`}
+                    >
+                      <div className="relative flex-shrink-0">
+                        <img
+                          src={channel.avatar}
+                          alt={channel.name}
+                          className='w-14 h-14 rounded-2xl object-cover ring-2 ring-gray-100 group-hover:ring-blue-200 transition-all duration-300'
+                          onError={(e) => {
+                            e.target.src = 'https://i.ibb.co/YDyHdGX/default-channel.jpg'
+                          }}
+                        />
+
+                      </div>
+
+                      <div className='flex-1 min-w-0'>
+                        <div className='flex justify-between items-start'>
+                          <div className="flex-1 min-w-0">
+                            <h3 className='font-semibold text-gray-800 text-lg group-hover:text-blue-600 transition-colors duration-300 truncate'>
+                              {channel.name}
+                            </h3>
+                            <div className="flex items-center gap-3 mt-1">
+                            </div>
+                          </div>
+                        </div>
+                        <p className='text-gray-600 truncate mt-2 group-hover:text-gray-700 transition-colors duration-300'>
+                          {channel.lastMessage}
+                        </p>
+                        {channel.description && (
+                          <p className='text-gray-500 text-sm truncate mt-1'>
+                            {channel.description}
+                          </p>
+                        )}
+                      </div>
+                    </Link>
+                  ))}
+                </>
+              ) : (
+                <div className="p-12 text-center">
+                  <Hash className="w-12 h-12 text-gray-300 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-600 mb-2">
+                    {searchTerm || filterType !== 'all' ? 'No matching channels' : 'No channels yet'}
+                  </h3>
+                  <p className="text-gray-500 mb-4">
+                    {searchTerm || filterType !== 'all'
+                      ? 'Try adjusting your search or filter criteria'
+                      : 'Be the first to create a channel and start the conversation!'}
+                  </p>
+                  {(!searchTerm && filterType === 'all') && (
+                    <button
+                      onClick={() => setShowModal(true)}
+                      className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg"
+                    >
+                      Create First Channel
+                    </button>
+                  )}
+                </div>
               )}
             </div>
-          )}
+
+            {/* 🎯 AD PLACEMENT 2: Below Channels List */}
+            <div className="mt-6 mb-6">
+              <AdsterraNativeBanner />
+            </div>
+
+            {/* Mobile Footer Ad */}
+            <div className="lg:hidden mb-6">
+              <AdsterraMobile320x50 />
+            </div>
+          </div>
+
+          {/* Right Sidebar */}
+          <div className="lg:col-span-3">
+            <div className="sticky top-24 space-y-6">
+              {/* 300x250 Banner */}
+              <div className="bg-white rounded-xl shadow-sm p-4 flex justify-center">
+                <AdsterraBanner300 />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

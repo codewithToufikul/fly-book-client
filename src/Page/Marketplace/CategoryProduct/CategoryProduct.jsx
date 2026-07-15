@@ -15,7 +15,7 @@ const CategoryProduct = () => {
   const axiosPublic = usePublicAxios();
   const [products, setProducts] = useState([]);
   const [hoveredProduct, setHoveredProduct] = useState(null);
-    const { addToCart } = useCart();
+  const { addToCart } = useCart();
 
   // fetch all categories
   const fetchCategories = async () => {
@@ -24,7 +24,6 @@ const CategoryProduct = () => {
       const res = await axiosPublic.get("/get-product-categories");
       setCategories(res.data.categories);
     } catch (error) {
-      console.log(error);
       toast.error("Failed to fetch categories");
     } finally {
       setLoading(false);
@@ -38,7 +37,6 @@ const CategoryProduct = () => {
       const res = await axiosPublic.get(`/get-category/${categoryId}`);
       setCategory(res.data.category);
     } catch (error) {
-      console.log(error);
       toast.error("Failed to load category");
     } finally {
       setLoading(false);
@@ -53,7 +51,6 @@ const CategoryProduct = () => {
       );
       setProducts(res.data.products);
     } catch (error) {
-      console.log(error);
       toast.error("Failed to fetch products");
     }
   };
@@ -77,9 +74,9 @@ const CategoryProduct = () => {
     fetchCategoryProducts(cat.name);
   };
 
-    const handleAddToCart = (product) => {
+  const handleAddToCart = (product) => {
     // product + quantity send করো, default 1
-    addToCart(product, 1); 
+    addToCart(product, 1);
     // Success/Error toast handled automatically inside hook
   };
 
@@ -149,11 +146,10 @@ const CategoryProduct = () => {
               <button
                 key={cat._id}
                 onClick={() => handleSelectCategory(cat)}
-                className={`flex-shrink-0 px-6 py-2 rounded-full text-sm font-medium transition-all duration-200 whitespace-nowrap ${
-                  category?.name === cat.name
-                    ? "bg-teal-700 text-white shadow-lg"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
+                className={`flex-shrink-0 px-6 py-2 rounded-full text-sm font-medium transition-all duration-200 whitespace-nowrap ${category?.name === cat.name
+                  ? "bg-teal-700 text-white shadow-lg"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  }`}
               >
                 {cat.name}
               </button>
@@ -206,9 +202,8 @@ const CategoryProduct = () => {
 
                 {/* Hover Overlay with Add to Cart */}
                 <div
-                  className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity duration-300 ${
-                    hoveredProduct === product._id ? "opacity-100" : "opacity-0"
-                  }`}
+                  className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity duration-300 ${hoveredProduct === product._id ? "opacity-100" : "opacity-0"
+                    }`}
                 >
                   <button onClick={() => handleAddToCart(product)} className="bg-teal-700 text-white px-6 py-2 rounded-full font-medium hover:bg-teal-800 transition-colors duration-200 flex items-center gap-2">
                     <ShoppingCart className="w-4 h-4" />

@@ -23,7 +23,6 @@ const SellerPayments = () => {
       const res = await axiosPublic.get("/seller-payments", {
         headers: { Authorization: `Bearer ${token}` },
       });
-      console.log(res.data);
       setItems(res.data.items);
     } catch (err) {
       console.error(err);
@@ -34,10 +33,10 @@ const SellerPayments = () => {
   };
 
   const formatDate = (dateStr) =>
-    new Date(dateStr).toLocaleDateString("en-US", { 
-      month: "short", 
-      day: "numeric", 
-      year: "numeric" 
+    new Date(dateStr).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric"
     });
 
   const formatCurrency = (amount) => `৳${amount}`;
@@ -286,7 +285,7 @@ const SellerPayments = () => {
                       <ChevronRight className="h-4 w-4 text-gray-400" />
                     </button>
                   </div>
-                  
+
                   <div className="grid grid-cols-3 gap-3 text-xs">
                     <div>
                       <span className="text-gray-500">Qty:</span>

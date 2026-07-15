@@ -44,7 +44,7 @@ const SellerOverview = () => {
 
   const fetchSellerData = async () => {
     try {
-    setLoading(true);
+      setLoading(true);
       const res = await axiosPublic.get(`/sellers/check/${user.id}`);
       if (res.data?.isSeller) {
         setSeller(res.data.seller);
@@ -86,12 +86,12 @@ const SellerOverview = () => {
 
   // Calculate dynamic statistics
   const calculateStats = () => {
-  const totalProducts = products.length;
+    const totalProducts = products.length;
     const totalOrders = items.length;
     const deliveredOrders = items?.filter(item => item.itemOrderStatus === 'delivered')?.length || 0;
     const pendingOrders = items?.filter(item => item.itemOrderStatus === 'pending')?.length || 0;
     const totalSales = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    
+
     return {
       totalProducts,
       totalOrders,
@@ -104,12 +104,12 @@ const SellerOverview = () => {
   // Generate sales chart data by month
   const generateSalesChartData = () => {
     const monthlyData = {};
-    
+
     items.forEach(item => {
       const date = new Date(item.createdAt);
       const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
       const monthName = date.toLocaleDateString('en', { month: 'short', year: 'numeric' });
-      
+
       if (!monthlyData[monthKey]) {
         monthlyData[monthKey] = {
           label: monthName,
@@ -120,7 +120,7 @@ const SellerOverview = () => {
     });
 
     const sortedData = Object.values(monthlyData).sort((a, b) => a.label.localeCompare(b.label));
-    
+
     return {
       labels: sortedData.map(data => data.label),
       datasets: [
@@ -154,14 +154,20 @@ const SellerOverview = () => {
     };
 
     return {
-      labels: Object.keys(statusCounts).map(status => 
+      labels: Object.keys(statusCounts).map(status =>
         status.charAt(0).toUpperCase() + status.slice(1)
       ),
       datasets: [
         {
           data: Object.values(statusCounts),
-          backgroundColor: Object.keys(statusCounts).map(status => colors[status]),
-          borderColor: Object.keys(statusCounts).map(status => colors[status].replace('0.8', '1')),
+          backgroundColor: Object.keys(statusCounts).map(
+            status => colors[status] || colors.unknown
+          ),
+
+          borderColor: Object.keys(statusCounts).map(status =>
+            (colors[status] || colors.unknown)?.replace('0.8', '1')
+          ),
+
           borderWidth: 2,
         },
       ],
@@ -202,7 +208,7 @@ const SellerOverview = () => {
           font: {
             size: window.innerWidth < 640 ? 10 : 12,
           },
-          callback: function(value) {
+          callback: function (value) {
             return '৳' + value;
           }
         }
@@ -253,7 +259,7 @@ const SellerOverview = () => {
   }
 
   if (!seller) {
-  return (
+    return (
       <div className="min-h-screen bg-gradient-to-br from-teal-50 via-slate-50 to-cyan-50 flex items-center justify-center p-4">
         <div className="text-center bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-md mx-auto w-full">
           <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 sm:mb-6 bg-gradient-to-br from-teal-100 to-teal-200 rounded-full flex items-center justify-center">
@@ -290,14 +296,14 @@ const SellerOverview = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-teal-50 p-2 sm:p-4 lg:p-6">
       <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
-        
+
         {/* Header Section */}
         <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 lg:p-8 border border-gray-100">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-lg border-4 border-teal-100 flex-shrink-0">
-              <img 
-                src={seller.userInfo.profileImage || "/api/placeholder/80/80"} 
-                alt="Profile" 
+              <img
+                src={seller.userInfo.profileImage || "/api/placeholder/80/80"}
+                alt="Profile"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -307,12 +313,13 @@ const SellerOverview = () => {
               </h1>
               <p className="text-gray-600 font-medium text-sm sm:text-base">{seller.userInfo.name}</p>
               <p className="text-xs sm:text-sm text-gray-500 mb-2">{seller.businessType}</p>
-              <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                seller.status === 'approved' 
-                  ? 'bg-green-100 text-green-800' 
-                  : 'bg-yellow-100 text-yellow-800'
-              }`}>
-                {seller.status.charAt(0).toUpperCase() + seller.status.slice(1)}
+              <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${seller.status === 'approved'
+                ? 'bg-green-100 text-green-800'
+                : 'bg-yellow-100 text-yellow-800'
+                }`}>
+                {seller.status
+                  ? seller.status.charAt(0).toUpperCase() + seller.status.slice(1)
+                  : "Unknown"}
               </span>
             </div>
           </div>
@@ -334,10 +341,10 @@ const SellerOverview = () => {
               <div className="p-3 sm:p-4 lg:p-6">
                 <div className="flex items-center justify-between mb-2 sm:mb-3">
                   <span className="text-lg sm:text-xl lg:text-2xl">{item.icon}</span>
-            </div>
+                </div>
                 <p className="text-gray-600 text-xs font-medium mb-1 truncate">{item.label}</p>
                 <h3 className="text-base sm:text-lg lg:text-xl font-bold text-gray-900 break-words">
-                  {typeof item.value === 'string' && item.value.includes('৳') 
+                  {typeof item.value === 'string' && item.value.includes('৳')
                     ? <span className="text-xs sm:text-sm lg:text-base">{item.value}</span>
                     : item.value
                   }
@@ -349,7 +356,7 @@ const SellerOverview = () => {
 
         {/* Charts Section */}
         <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-3 lg:gap-6">
-          
+
           {/* Sales Chart */}
           <div className="lg:col-span-2 bg-white rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 border border-gray-100">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 sm:mb-6 gap-2">
@@ -386,8 +393,8 @@ const SellerOverview = () => {
                   <div className="text-center">
                     <div className="text-2xl sm:text-3xl mb-2">🎯</div>
                     <p className="text-sm sm:text-base">No order data available</p>
-        </div>
-      </div>
+                  </div>
+                </div>
               )}
             </div>
           </div>
@@ -401,7 +408,7 @@ const SellerOverview = () => {
               <span className="text-sm sm:text-base lg:text-lg">Recent Orders</span>
             </h2>
           </div>
-          
+
           {items.length > 0 ? (
             <div className="overflow-x-auto">
               {/* Mobile Card View */}
@@ -413,15 +420,14 @@ const SellerOverview = () => {
                         #{order.orderId?.slice(-8)}
                       </div>
                       <span
-                        className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                          order.itemOrderStatus === "delivered"
-                            ? "bg-green-100 text-green-800"
-                            : order.itemOrderStatus === "pending"
+                        className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${order.itemOrderStatus === "delivered"
+                          ? "bg-green-100 text-green-800"
+                          : order.itemOrderStatus === "pending"
                             ? "bg-yellow-100 text-yellow-800"
                             : order.itemOrderStatus === "processing"
-                            ? "bg-blue-100 text-blue-800"
-                            : "bg-gray-100 text-gray-800"
-                        }`}
+                              ? "bg-blue-100 text-blue-800"
+                              : "bg-gray-100 text-gray-800"
+                          }`}
                       >
                         {order.itemOrderStatus?.charAt(0).toUpperCase() + order.itemOrderStatus?.slice(1)}
                       </span>
@@ -433,9 +439,9 @@ const SellerOverview = () => {
                       </div>
                       <div className="text-xs text-gray-500">
                         {new Date(order.createdAt).toLocaleDateString()}
-          </div>
-        </div>
-      </div>
+                      </div>
+                    </div>
+                  </div>
                 ))}
               </div>
 
@@ -458,51 +464,50 @@ const SellerOverview = () => {
                     <th className="px-3 sm:px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                       Status
                     </th>
-                </tr>
-              </thead>
+                  </tr>
+                </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {items.slice(0, 10).map((order, index) => (
                     <tr key={index} className="hover:bg-gray-50 transition-colors">
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                         #{order.orderId?.slice(-8)}
-                    </td>
+                      </td>
                       <td className="px-3 sm:px-6 py-4 text-sm text-gray-600">
                         <div className="max-w-xs truncate">{order.title}</div>
-                    </td>
+                      </td>
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
                         ৳{order.price * order.quantity}
-                    </td>
+                      </td>
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {new Date(order.createdAt).toLocaleDateString()}
                       </td>
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${
-                            order.itemOrderStatus === "delivered"
-                              ? "bg-green-100 text-green-800"
-                              : order.itemOrderStatus === "pending"
+                          className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${order.itemOrderStatus === "delivered"
+                            ? "bg-green-100 text-green-800"
+                            : order.itemOrderStatus === "pending"
                               ? "bg-yellow-100 text-yellow-800"
                               : order.itemOrderStatus === "processing"
-                              ? "bg-blue-100 text-blue-800"
-                              : "bg-gray-100 text-gray-800"
-                          }`}
+                                ? "bg-blue-100 text-blue-800"
+                                : "bg-gray-100 text-gray-800"
+                            }`}
                         >
                           {order.itemOrderStatus?.charAt(0).toUpperCase() + order.itemOrderStatus?.slice(1)}
                         </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
             <div className="p-6 sm:p-8 text-center text-gray-500">
               <div className="text-3xl sm:text-4xl mb-4">📭</div>
               <p className="text-base sm:text-lg font-medium mb-1">No orders yet</p>
               <p className="text-xs sm:text-sm">Orders will appear here once customers start buying your products.</p>
-          </div>
-        )}
-      </div>
+            </div>
+          )}
+        </div>
 
         {/* Top Products */}
         {products.length > 0 && (
@@ -541,9 +546,9 @@ const SellerOverview = () => {
                         Stock: {product.stock}
                       </div>
                     </div>
-              </div>
-            ))}
-          </div>
+                  </div>
+                ))}
+            </div>
           </div>
         )}
 

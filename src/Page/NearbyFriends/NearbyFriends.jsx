@@ -20,7 +20,7 @@ const NearbyBooks = () => {
   // নিকটবর্তী বইগুলির ডেটা ফেচ করুন
   const fetchNearbyBooks = async (longitude, latitude) => {
     try {
-      const response = await axios.get("https://fly-book-server-lzu4.onrender.com/books/nearby", {
+      const response = await axios.get("https://api.flybook.com.bd/books/nearby", {
         params: {
           longitude,
           latitude,
@@ -66,7 +66,7 @@ const NearbyBooks = () => {
 
       // Send to server
       const response = await axios.put(
-        "https://fly-book-server-lzu4.onrender.com/profile/updateDetails/location",
+        "https://api.flybook.com.bd/profile/updateDetails/location",
         updateDetails,
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -109,7 +109,6 @@ const NearbyBooks = () => {
 
   // Filter out books owned by current user
   const filteredBooks = nearbyBooks.filter((book) => book.userId !== user.id);
-  console.log(nearbyBooks)
   return (
     <div>
       <Navbar />

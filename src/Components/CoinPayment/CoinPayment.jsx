@@ -58,11 +58,11 @@ const CoinPayment = ({ userCoins = 0, orderTotal = 0, maxCoinsAllowed, onCoinsCh
             <div className="grid grid-cols-2 gap-4 mb-8">
                 <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
                     <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Your Balance</span>
-                    <span className="text-lg font-black text-teal-700">🪙 {userCoins?.toLocaleString()}</span>
+                    <span className="text-lg font-black text-teal-700">🪙 {parseFloat(userCoins || 0).toFixed(2)}</span>
                 </div>
                 <div className="bg-teal-50 rounded-xl p-3 border border-teal-100 relative group">
                     <span className="text-[10px] uppercase font-bold text-teal-400 block mb-1">Usage Limit</span>
-                    <span className="text-lg font-black text-teal-900">🪙 {effectiveLimit?.toLocaleString()}</span>
+                    <span className="text-lg font-black text-teal-900">🪙 {parseFloat(effectiveLimit || 0).toFixed(2)}</span>
 
                     {/* Tooltip Info */}
                     <div className="absolute top-1 right-1 cursor-help">

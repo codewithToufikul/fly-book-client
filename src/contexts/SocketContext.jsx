@@ -36,26 +36,20 @@ export const SocketProvider = ({ children }) => {
         setSocket(newSocket);
 
         newSocket.on("connect", () => {
-          console.log("✅ Socket connected:", newSocket.id);
           if (user?.id && newSocket.emit) {
             newSocket.emit("joinUser", user.id);
           }
         });
 
         newSocket.on("disconnect", () => {
-          console.log("Socket disconnected");
         });
 
         newSocket.on("connect_error", (error) => {
-          // Don't spam console in production
           if (import.meta.env.DEV) {
             console.warn("Socket connection error (non-blocking):", error.message);
           }
-          // Socket will auto-reconnect, don't block the app
         });
       } catch (error) {
-        console.error("Failed to initialize socket:", error);
-        // Don't set socket if creation failed - app will work without it
       }
     }, 500); // Small delay to let page render first
 

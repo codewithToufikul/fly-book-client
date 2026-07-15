@@ -144,9 +144,9 @@ const AllCoinTransfers = () => {
                                             <div className="inline-flex flex-col items-end">
                                                 <div className="flex items-center gap-1.5 text-lg font-black text-gray-900">
                                                     <Coins className="w-4 h-4 text-amber-500" />
-                                                    {tx.amount?.toLocaleString()}
+                                                    {parseFloat(tx.amount || 0).toFixed(2)}
                                                 </div>
-                                                <p className="text-[10px] font-bold text-gray-400 italic">≈ ৳{(tx.amount / 100).toFixed(2)}</p>
+                                                <p className="text-[10px] font-bold text-gray-400 italic">≈ ৳{(tx.amount / 1).toFixed(2)}</p>
                                             </div>
                                         </td>
                                     </tr>

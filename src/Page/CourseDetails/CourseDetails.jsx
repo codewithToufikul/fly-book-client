@@ -19,7 +19,7 @@ function CourseDetails() {
   useEffect(() => {
     const fetchCourse = async () => {
       try {
-        const res = await fetch(`https://fly-book-server-lzu4.onrender.com/api/courses/${courseId}`);
+        const res = await fetch(`https://api.flybook.com.bd/api/courses/${courseId}`);
         if (!res.ok) {
           throw new Error("Failed to fetch course details");
         }
@@ -237,8 +237,8 @@ function CourseDetails() {
                           <div className="flex items-start space-x-3">
                             <div className="flex-shrink-0">
                               <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${currentVideoIndex === index
-                                  ? 'bg-blue-600 text-white shadow-md'
-                                  : 'bg-gray-100 text-gray-600'
+                                ? 'bg-blue-600 text-white shadow-md'
+                                : 'bg-gray-100 text-gray-600'
                                 }`}>
                                 {index + 1}
                               </div>
@@ -276,8 +276,8 @@ function CourseDetails() {
               <button
                 onClick={() => setActiveTab('overview')}
                 className={`flex-1 py-4 px-4 text-sm font-semibold border-b-2 transition-all ${activeTab === 'overview'
-                    ? 'border-blue-600 text-blue-600 bg-blue-50/50'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                  ? 'border-blue-600 text-blue-600 bg-blue-50/50'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                   }`}
               >
                 Overview
@@ -285,8 +285,8 @@ function CourseDetails() {
               <button
                 onClick={() => setActiveTab('content')}
                 className={`flex-1 py-4 px-4 text-sm font-semibold border-b-2 transition-all ${activeTab === 'content'
-                    ? 'border-blue-600 text-blue-600 bg-blue-50/50'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                  ? 'border-blue-600 text-blue-600 bg-blue-50/50'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                   }`}
               >
                 <div className="flex items-center justify-center space-x-2">
@@ -331,8 +331,8 @@ function CourseDetails() {
                       <div className="flex items-start space-x-3">
                         <div className="flex-shrink-0">
                           <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow-sm ${currentVideoIndex === index
-                              ? 'bg-blue-600 text-white'
-                              : 'bg-gray-100 text-gray-600'
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-gray-100 text-gray-600'
                             }`}>
                             {index + 1}
                           </div>
@@ -461,8 +461,8 @@ function CourseDetails() {
                       <button
                         onClick={() => setIsEnrolled(!isEnrolled)}
                         className={`w-full font-bold py-4 rounded-xl transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 ${isEnrolled
-                            ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                            : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white'
+                          ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                          : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white'
                           }`}
                       >
                         {isEnrolled ? '✓ Enrolled - Continue Learning' : 'Enroll Now'}
@@ -484,16 +484,16 @@ function CourseDetails() {
                         <div
                           key={index}
                           className={`p-4 border-b cursor-pointer transition-all active:scale-[0.98] ${currentVideoIndex === index
-                              ? 'bg-blue-50 border-l-4 border-l-blue-600'
-                              : 'hover:bg-gray-50'
+                            ? 'bg-blue-50 border-l-4 border-l-blue-600'
+                            : 'hover:bg-gray-50'
                             }`}
                           onClick={() => handleVideoSelect(index)}
                         >
                           <div className="flex items-start space-x-3">
                             <div className="flex-shrink-0">
                               <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow-sm ${currentVideoIndex === index
-                                  ? 'bg-blue-600 text-white'
-                                  : 'bg-gray-100 text-gray-600'
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-gray-100 text-gray-600'
                                 }`}>
                                 {index + 1}
                               </div>
@@ -623,8 +623,8 @@ function CourseDetails() {
                     <button
                       onClick={() => setIsEnrolled(!isEnrolled)}
                       className={`w-full font-bold py-4 rounded-xl transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 text-lg ${isEnrolled
-                          ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                          : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white'
+                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                        : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white'
                         }`}
                     >
                       {isEnrolled ? '✓ Enrolled - Continue Learning' : 'Enroll in This Course'}
@@ -654,8 +654,8 @@ function CourseDetails() {
                         <div className="flex items-start space-x-3">
                           <div className="flex-shrink-0">
                             <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow-sm transition-all ${currentVideoIndex === index
-                                ? 'bg-blue-600 text-white shadow-md'
-                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                              ? 'bg-blue-600 text-white shadow-md'
+                              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                               }`}>
                               {index + 1}
                             </div>

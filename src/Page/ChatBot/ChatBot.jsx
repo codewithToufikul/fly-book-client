@@ -90,7 +90,6 @@ function ChatBot() {
         content: data.choices[0].message.content,
         timestamp: new Date()
       };
-      console.log(assistantMessage)
       setMessages(prev => [...prev, assistantMessage]);
     } catch (error) {
       console.error('Error:', error);
@@ -185,8 +184,8 @@ function ChatBot() {
                 <div className={`flex-shrink-0 ${message.role === 'user' ? 'ml-3' : 'mr-3'}`}>
                   <div
                     className={`w-8 h-8 rounded-full flex items-center justify-center ${message.role === 'user'
-                        ? 'bg-gradient-to-r from-blue-500 to-purple-500'
-                        : 'bg-gradient-to-r from-green-500 to-teal-500'
+                      ? 'bg-gradient-to-r from-blue-500 to-purple-500'
+                      : 'bg-gradient-to-r from-green-500 to-teal-500'
                       }`}
                   >
                     {message.role === 'user' ? (
@@ -199,8 +198,8 @@ function ChatBot() {
 
                 <div
                   className={`px-4 py-3 rounded-2xl backdrop-blur-lg ${message.role === 'user'
-                      ? 'bg-gradient-to-r from-blue-600/80 to-purple-600/80 text-white'
-                      : 'bg-white/10 text-gray-100 border border-white/10'
+                    ? 'bg-gradient-to-r from-blue-600/80 to-purple-600/80 text-white'
+                    : 'bg-white/10 text-gray-100 border border-white/10'
                     }`}
                 >
                   <div className="whitespace-pre-wrap break-words text-sm leading-relaxed">

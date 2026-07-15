@@ -15,7 +15,7 @@ const MyAllActivies = () => {
     const { data: organizations, isLoading, isError, refetch } = useQuery({
         queryKey: ["organizations", orgId],
         queryFn: async () => {
-            const response = await fetch(`https://fly-book-server-lzu4.onrender.com/api/v1/organizations/${orgId}`, {
+            const response = await fetch(`https://api.flybook.com.bd/api/v1/organizations/${orgId}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             if (!response.ok) throw new Error("Failed to retrieve organizations");
@@ -34,7 +34,6 @@ const MyAllActivies = () => {
                 toast.error("Failed to move activity to event.");
             }
         } catch (error) {
-            console.log(error);
             toast.error("Failed to move activity to event.");
         }
     };
@@ -49,7 +48,6 @@ const MyAllActivies = () => {
                 toast.error(response.data.error || "Failed to delete activity.");
             }
         } catch (error) {
-            console.log(error);
             toast.error("An error occurred while deleting activity.");
         }
     };
@@ -73,7 +71,6 @@ const MyAllActivies = () => {
                 toast.error("Failed to update activity.");
             }
         } catch (error) {
-            console.log(error);
             toast.error("Failed to update activity.");
         }
     };

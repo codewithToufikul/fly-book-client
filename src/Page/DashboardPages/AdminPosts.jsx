@@ -15,7 +15,7 @@ const AdminPosts = () => {
   const { isLoading, error, data, refetch } = useQuery({
     queryKey: ["adminPostData"],
     queryFn: () =>
-      fetch("https://fly-book-server-lzu4.onrender.com/all-home-books").then((res) => res.json()),
+      fetch("https://api.flybook.com.bd/all-home-books").then((res) => res.json()),
   });
 
   const toggleExpand = (id) => {
@@ -53,7 +53,6 @@ const AdminPosts = () => {
             refetch();
           }
         } catch (error) {
-          console.log(error);
         }
       }
     });

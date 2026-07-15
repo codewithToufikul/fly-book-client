@@ -104,7 +104,6 @@ const Peoples = () => {
       }
       refetch();
     } catch (error) {
-      console.log(error);
       toast.error("something went wrong !");
     }
   };
@@ -131,7 +130,6 @@ const Peoples = () => {
       }
       refetch();
     } catch (error) {
-      console.log(error);
       toast.error("something went wrong !");
     }
   };
@@ -147,7 +145,6 @@ const Peoples = () => {
       fetchRequests();
       refetch();
     } catch (error) {
-      console.log(error);
       toast.error("something went wrong !");
     }
   };
@@ -162,7 +159,6 @@ const Peoples = () => {
       fetchSendRequests();
       refetch();
     } catch (error) {
-      console.log(error);
       toast.error("something went wrong !");
     }
   };
@@ -226,9 +222,8 @@ const Peoples = () => {
           </h2>
           <ul className="space-y-3 flex flex-row justify-between items-center lg:items-start lg:flex-col">
             <li
-              className={`hover:bg-gray-100 py-3 px-3 mt-3 lg:w-full rounded-xl cursor-pointer ${
-                activeTab === "home" ? "bg-gray-200" : ""
-              }`}
+              className={`hover:bg-gray-100 py-3 px-3 mt-3 lg:w-full rounded-xl cursor-pointer ${activeTab === "home" ? "bg-gray-200" : ""
+                }`}
               onClick={() => setActiveTab("home")}
             >
               <div className="flex flex-col lg:flex-row items-center gap-2">
@@ -239,9 +234,8 @@ const Peoples = () => {
               </div>
             </li>
             <li
-              className={`hover:bg-gray-100 py-3 px-3 lg:w-full rounded-xl cursor-pointer ${
-                activeTab === "friendRequests" ? "bg-gray-200" : ""
-              }`}
+              className={`hover:bg-gray-100 py-3 px-3 lg:w-full rounded-xl cursor-pointer ${activeTab === "friendRequests" ? "bg-gray-200" : ""
+                }`}
               onClick={() => setActiveTab("friendRequests")}
             >
               <div className="flex items-center gap-2">
@@ -254,9 +248,8 @@ const Peoples = () => {
               </div>
             </li>
             <li
-              className={`hover:bg-gray-100 py-3 px-3  lg:w-full rounded-xl cursor-pointer ${
-                activeTab === "sentRequests" ? "bg-gray-200" : ""
-              }`}
+              className={`hover:bg-gray-100 py-3 px-3  lg:w-full rounded-xl cursor-pointer ${activeTab === "sentRequests" ? "bg-gray-200" : ""
+                }`}
               onClick={() => setActiveTab("sentRequests")}
             >
               <div className="flex items-center gap-2">
@@ -269,9 +262,8 @@ const Peoples = () => {
               </div>
             </li>
             <li
-              className={`hover:bg-gray-100 py-3 lg:w-full px-3 rounded-xl cursor-pointer ${
-                activeTab === "allFriends" ? "bg-gray-200" : ""
-              }`}
+              className={`hover:bg-gray-100 py-3 lg:w-full px-3 rounded-xl cursor-pointer ${activeTab === "allFriends" ? "bg-gray-200" : ""
+                }`}
               onClick={() => setActiveTab("allFriends")}
             >
               <div className="flex items-center gap-2">
@@ -306,7 +298,7 @@ const Peoples = () => {
                       />
                     </div>
                     <div className="w-full pl-3 lg:pl-0 px-1 flex flex-col lg: gap-3 justify-between pb-3">
-                      <Link  to={`/profile/${people._id}`}  className="  cursor-pointer   text-xl lg:text-[22px] font-medium lg:font-semibold text-center py-2">
+                      <Link to={`/profile/${people._id}`} className="  cursor-pointer   text-xl lg:text-[22px] font-medium lg:font-semibold text-center py-2">
                         {people.name}
                       </Link>
                       {user.friends?.includes(people._id) ? (
@@ -344,7 +336,7 @@ const Peoples = () => {
                         </button>
                       )}
                     </div>
-                </div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -373,7 +365,7 @@ const Peoples = () => {
                       )}
                     </div>
                     <div className=" w-full pl-3 lg:pl-0 px-1 flex flex-col lg: gap-3 justify-between pb-3">
-                      <Link  to={`/profile/${reqFriend._id}`}  className=" cursor-pointer text-xl lg:text-[22px] font-medium lg:font-semibold text-center py-2">
+                      <Link to={`/profile/${reqFriend._id}`} className=" cursor-pointer text-xl lg:text-[22px] font-medium lg:font-semibold text-center py-2">
                         {reqFriend.name}
                       </Link>
                       <div className="flex gap-2 justify-center">
@@ -420,7 +412,7 @@ const Peoples = () => {
                       )}
                     </div>
                     <div className=" w-full pl-3 lg:pl-0 px-1 flex flex-col lg: gap-3 justify-between pb-3">
-                      <Link  to={`/profile/${people._id}`}  className=" cursor-pointer text-xl lg:text-[22px] font-medium lg:font-semibold text-center py-2">
+                      <Link to={`/profile/${people._id}`} className=" cursor-pointer text-xl lg:text-[22px] font-medium lg:font-semibold text-center py-2">
                         {people.name}
                       </Link>
                       <button
@@ -459,10 +451,10 @@ const Peoples = () => {
                       )}
                     </div>
                     <div className=" w-full pl-3 lg:pl-0 px-1 flex flex-col lg: gap-3 justify-between pb-3">
-                      <Link  to={`/profile/${Friend._id}`}  className=" cursor-pointer text-xl lg:text-[22px] font-medium lg:font-semibold text-center py-2">
+                      <Link to={`/profile/${Friend._id}`} className=" cursor-pointer text-xl lg:text-[22px] font-medium lg:font-semibold text-center py-2">
                         {Friend.name}
                       </Link>
-                      <button onClick={()=>handleUnfriend(Friend._id, Friend.name)} className="w-full btn bg-red-100 text-[17px] text-red-400 rounded">
+                      <button onClick={() => handleUnfriend(Friend._id, Friend.name)} className="w-full btn bg-red-100 text-[17px] text-red-400 rounded">
                         Unfriend
                       </button>
                     </div>

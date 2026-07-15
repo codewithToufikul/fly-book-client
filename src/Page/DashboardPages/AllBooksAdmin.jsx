@@ -43,7 +43,6 @@ const AllBooksAdmin = () => {
             refetch();
           }
         } catch (error) {
-          console.log(error);
         }
       }
     });

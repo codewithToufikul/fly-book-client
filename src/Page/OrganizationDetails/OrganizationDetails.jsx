@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { FaBuilding, FaEnvelope, FaPhone, FaMapMarkerAlt, FaGlobe } from "react-icons/fa";
+import AdsterraNativeBanner from "../../Components/AdsterraNativeBanner";
+import AdsterraMobile320x50 from "../../Components/AdsterraMobile320x50";
+import AdsterraBanner300 from "../../Components/AdsterraBanner300";
+import Adsterra160x300 from "../../Components/Adsterra160x300";
 
 const OrganizationDetails = () => {
     const { orgId } = useParams();
@@ -20,7 +24,7 @@ const OrganizationDetails = () => {
     useEffect(() => {
         const fetchOrganization = async () => {
             try {
-                const response = await fetch(`https://fly-book-server-lzu4.onrender.com/api/v1/organizations/${orgId}`);
+                const response = await fetch(`https://api.flybook.com.bd/api/v1/organizations/${orgId}`);
                 const result = await response.json();
                 setOrganization(result.data);
             } catch (err) {
@@ -103,156 +107,185 @@ const OrganizationDetails = () => {
                 </div>
             )}
 
-            <div className="container mx-auto px-1 py-8">
-                <div className="bg-white rounded-2xl shadow-xl overflow-hidden transform hover:shadow-2xl transition-all duration-300">
-                    {/* Header Section with Hero Design */}
-                    <div className="relative bg-gradient-to-r from-blue-500 to-purple-600 p-8 text-white">
-                        <div className="absolute inset-0 bg-black opacity-10"></div>
-                        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-6">
-                            <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-xl flex-shrink-0">
-                                <img
-                                    src={organization.profileImage || 'https://via.placeholder.com/128'}
-                                    alt={`${organization.orgName} profile`}
-                                    className="w-full h-full object-cover"
-                                    onError={(e) => {
-                                        e.target.src = 'https://via.placeholder.com/128';
-                                    }}
-                                />
-                            </div>
-                            <div>
-                                <h1 className="text-3xl md:text-5xl font-bold mb-4 animate-fade-in">
-                                    {organization.orgName}
-                                </h1>
-                                <p className="text-base lg:text-lg text-gray-100 max-w-3xl animate-fade-in-delayed">
-                                    {organization.description.slice(0, 200)}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className=" my4 px-4">
-                        <Link className="text-blue-600 text-lg hover:text-blue-800 font-medium" to={`/organization/${orgId}/activities`}>View All Activities</Link>
-                    </div>
-                    {/* Content Section */}
-                    <div className=" md:p-8">
-                        {/* Sections */}
-                        {organization.sections && organization.sections.map((section, index) => (
-                            <div key={index} className="mt-8 bg-white rounded-xl shadow-md p-3 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-                                <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-3 flex items-center gap-2">
-                                    <span className="bg-gradient-to-r from-blue-500 to-purple-600 w-1 h-6 rounded-full"></span>
-                                    {section.title}
-                                </h2>
+            <div className="container max-w-[1400px] mx-auto px-4 py-8">
 
-                                <div className="flex flex-col lg:flex-row">
-                                    {section.details && (
-                                        <div className="prose max-w-full lg:max-w-[50%] mb-8 text-gray-700 leading-relaxed hover:text-gray-900 transition-colors duration-300">
-                                            <p className="text-base lg:text-lg">
-                                                {expandedSections[index]
-                                                    ? section.details
-                                                    : section.details.length > 300
-                                                        ? `${section.details.substring(0, 300)}...`
-                                                        : section.details
-                                                }
-                                            </p>
-                                            {section.details.length > 300 && (
-                                                <button
-                                                    onClick={() => toggleSection(index)}
-                                                    className="mt-2 text-blue-600 hover:text-blue-800 font-medium focus:outline-none transition-colors duration-200"
-                                                >
-                                                    {expandedSections[index] ? 'See Less' : 'See More'}
-                                                </button>
-                                            )}
-                                        </div>
-                                    )}
 
-                                    {section.image && (
-                                        <div className="mb-8 overflow-hidden rounded-xl shadow-lg">
-                                            {renderMedia({
-                                                type: 'image',
-                                                url: section.image,
-                                                caption: ''
-                                            })}
-                                        </div>
-                                    )}
-
-                                    {section.video && (
-                                        <div className="mb-8 overflow-hidden rounded-xl shadow-lg">
-                                            {renderMedia({
-                                                type: 'video',
-                                                url: section.video,
-                                                caption: ''
-                                            })}
-                                        </div>
-                                    )}
-                                    {section.media && section.media.length > 0 && (
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
-                                            {section.media.map((media, mediaIndex) => (
-                                                <div key={mediaIndex} className="h-full">
-                                                    {renderMedia(media)}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    {/* Main Content Area */}
+                    <div className="lg:col-span-9">
+                        <div className="bg-white rounded-2xl shadow-xl overflow-hidden transform hover:shadow-2xl transition-all duration-300">
+                            {/* Header Section with Hero Design */}
+                            <div className="relative bg-gradient-to-r from-blue-500 to-purple-600 p-8 text-white">
+                                <div className="absolute inset-0 bg-black opacity-10"></div>
+                                <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-6">
+                                    <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-xl flex-shrink-0">
+                                        <img
+                                            src={organization.profileImage || 'https://via.placeholder.com/128'}
+                                            alt={`${organization.orgName} profile`}
+                                            className="w-full h-full object-cover"
+                                            onError={(e) => {
+                                                e.target.src = 'https://via.placeholder.com/128';
+                                            }}
+                                        />
+                                    </div>
+                                    <div>
+                                        <h1 className="text-3xl md:text-5xl font-bold mb-4 animate-fade-in">
+                                            {organization.orgName}
+                                        </h1>
+                                        <p className="text-base lg:text-lg text-gray-100 max-w-3xl animate-fade-in-delayed">
+                                            {organization.description.slice(0, 200)}
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
-                        ))}
+                            <div className=" my4 px-4">
+                                <Link className="text-blue-600 text-lg hover:text-blue-800 font-medium" to={`/organization/${orgId}/activities`}>View All Activities</Link>
+                            </div>
+                            {/* Content Section */}
+                            <div className=" md:p-8">
+                                {/* Sections */}
+                                {organization.sections && organization.sections.map((section, index) => (
+                                    <div key={index} className="mt-8 bg-white rounded-xl shadow-md p-3 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                                        <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-3 flex items-center gap-2">
+                                            <span className="bg-gradient-to-r from-blue-500 to-purple-600 w-1 h-6 rounded-full"></span>
+                                            {section.title}
+                                        </h2>
 
-                        <div>
-                            {/* Contact Information Card */}
-                            <div className="bg-white rounded-xl mt-5 shadow-md p-6 hover:shadow-lg transition-shadow duration-300">
-                                <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                                        <div className="flex flex-col lg:flex-row">
+                                            {section.details && (
+                                                <div className="prose max-w-full lg:max-w-[50%] mb-8 text-gray-700 leading-relaxed hover:text-gray-900 transition-colors duration-300">
+                                                    <p className="text-base lg:text-lg">
+                                                        {expandedSections[index]
+                                                            ? section.details
+                                                            : section.details.length > 300
+                                                                ? `${section.details.substring(0, 300)}...`
+                                                                : section.details
+                                                        }
+                                                    </p>
+                                                    {section.details.length > 300 && (
+                                                        <button
+                                                            onClick={() => toggleSection(index)}
+                                                            className="mt-2 text-blue-600 hover:text-blue-800 font-medium focus:outline-none transition-colors duration-200"
+                                                        >
+                                                            {expandedSections[index] ? 'See Less' : 'See More'}
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            )}
+
+                                            {section.image && (
+                                                <div className="mb-8 overflow-hidden rounded-xl shadow-lg">
+                                                    {renderMedia({
+                                                        type: 'image',
+                                                        url: section.image,
+                                                        caption: ''
+                                                    })}
+                                                </div>
+                                            )}
+
+                                            {section.video && (
+                                                <div className="mb-8 overflow-hidden rounded-xl shadow-lg">
+                                                    {renderMedia({
+                                                        type: 'video',
+                                                        url: section.video,
+                                                        caption: ''
+                                                    })}
+                                                </div>
+                                            )}
+                                            {section.media && section.media.length > 0 && (
+                                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
+                                                    {section.media.map((media, mediaIndex) => (
+                                                        <div key={mediaIndex} className="h-full">
+                                                            {renderMedia(media)}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* 🎯 AD PLACEMENT 2: Bottom Native Banner */}
+                        <div className="mt-8 mb-8">
+                            <AdsterraNativeBanner />
+                        </div>
+
+                        {/* Mobile Footer Ad */}
+                        <div className="lg:hidden mb-8">
+                            <AdsterraMobile320x50 />
+                        </div>
+                    </div>
+
+                    {/* Right Sidebar */}
+                    <div className="lg:col-span-3">
+                        <div className="sticky top-24 space-y-6">
+                            {/* Contact Information Card - Moved to Sidebar */}
+                            <div className="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow duration-300 border border-gray-100">
+                                <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
                                     <span className="bg-blue-100 p-2 rounded-lg">
-                                        <FaEnvelope className="text-blue-600 text-xl" />
+                                        <FaEnvelope className="text-blue-600" />
                                     </span>
-                                    Contact Information
+                                    Contact Info
                                 </h2>
 
-                                <div className="space-y-6">
-                                    <div className="flex items-center space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors duration-200">
-                                        <div className="bg-blue-50 p-3 rounded-full">
-                                            <FaEnvelope className="text-blue-600 text-xl" />
+                                <div className="space-y-4">
+                                    <div className="flex items-start space-x-3 p-2 hover:bg-gray-50 rounded-lg transition-colors duration-200">
+                                        <div className="bg-blue-50 p-2 rounded-full mt-1">
+                                            <FaEnvelope className="text-blue-600" />
                                         </div>
-                                        <div>
-                                            <p className="text-sm text-gray-500">Email</p>
-                                            <span className="text-gray-800 font-medium">{organization.email}</span>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-xs text-gray-500">Email</p>
+                                            <div className="text-gray-800 font-medium text-sm break-all">{organization.email}</div>
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors duration-200">
-                                        <div className="bg-green-50 p-3 rounded-full">
-                                            <FaPhone className="text-green-600 text-xl" />
+                                    <div className="flex items-start space-x-3 p-2 hover:bg-gray-50 rounded-lg transition-colors duration-200">
+                                        <div className="bg-green-50 p-2 rounded-full mt-1">
+                                            <FaPhone className="text-green-600" />
                                         </div>
-                                        <div>
-                                            <p className="text-sm text-gray-500">Phone</p>
-                                            <span className="text-gray-800 font-medium">{organization.phone}</span>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-xs text-gray-500">Phone</p>
+                                            <div className="text-gray-800 font-medium text-sm">{organization.phone}</div>
                                         </div>
                                     </div>
-                                    <div className="flex items-center space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors duration-200">
-                                        <div className="bg-purple-50 p-3 rounded-full">
-                                            <FaGlobe className="text-purple-600 text-xl" />
+                                    <div className="flex items-start space-x-3 p-2 hover:bg-gray-50 rounded-lg transition-colors duration-200">
+                                        <div className="bg-purple-50 p-2 rounded-full mt-1">
+                                            <FaGlobe className="text-purple-600" />
                                         </div>
-                                        <div>
-                                            <p className="text-sm text-gray-500">Website</p>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-xs text-gray-500">Website</p>
                                             <a
                                                 href={organization.website}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="text-blue-600 hover:text-blue-800 font-medium"
+                                                className="text-blue-600 hover:text-blue-800 font-medium text-sm break-all"
                                             >
-                                                {organization.website}
+                                                Visit Website
                                             </a>
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors duration-200">
-                                        <div className="bg-red-50 p-3 rounded-full">
-                                            <FaMapMarkerAlt className="text-red-600 text-xl" />
+                                    <div className="flex items-start space-x-3 p-2 hover:bg-gray-50 rounded-lg transition-colors duration-200">
+                                        <div className="bg-red-50 p-2 rounded-full mt-1">
+                                            <FaMapMarkerAlt className="text-red-600" />
                                         </div>
-                                        <div>
-                                            <p className="text-sm text-gray-500">Address</p>
-                                            <span className="text-gray-800 font-medium">{organization.address}</span>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-xs text-gray-500">Address</p>
+                                            <div className="text-gray-800 font-medium text-sm">{organization.address}</div>
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+
+                            {/* Sidebar Ads */}
+                            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 flex justify-center">
+                                <AdsterraBanner300 />
+                            </div>
+
+                            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 flex justify-center">
+                                <Adsterra160x300 />
                             </div>
                         </div>
                     </div>

@@ -41,34 +41,34 @@ const DownNav = () => {
   useEffect(() => {
     const loadUnreadCount = async () => {
       if (!user?.id) return;
-      
+
       try {
         // Fetch unread notification count
         const notifyRes = await axiosPublic.get(`/api/notifications/${user.id}/unread-count`);
         const notificationCount = notifyRes.data.unreadCount || 0;
-        
+
         // Fetch unread message count
         const messageRes = await axiosPublic.get(`/api/messages/${user.id}/unread-count`);
         const messageCount = messageRes.data.unreadCount || 0;
-        
+
         // Set notification count only (not message count)
         setUnreadNotificationCount(notificationCount);
-        
+
         // Get all notifications for display
         const allNotifyRes = await axiosPublic.get(`/api/notifications/${user.id}`);
         const dbNotifications = allNotifyRes.data.notifications || [];
-        
+
         // Filter unread notifications
         const unreadNotifications = dbNotifications.filter(n => !n.isRead);
         setNotification(unreadNotifications);
-        
+
         // Sync with localStorage (store notification count only)
         localStorage.setItem("unreadNotificationCount", notificationCount.toString());
       } catch (error) {
         console.error("Error fetching unread count:", error);
       }
     };
-    
+
     loadUnreadCount();
 
     // Listen for reset event from Notifications page
@@ -91,12 +91,11 @@ const DownNav = () => {
     if (!socket) return;
 
     socket.on("receiveNotify", (data) => {
-      console.log("New Notification:", data);
       // Add to unread notifications
       setNotification((prevNotifications) =>
         Array.isArray(prevNotifications) ? [...prevNotifications, data] : [data]
       );
-      
+
       // Refresh notification count from database (only notification, not message)
       const refreshNotificationCount = async () => {
         if (!user?.id) return;
@@ -242,7 +241,6 @@ const DownNav = () => {
       setPdf(null);
       navigate("/public-opinion");
     } catch (error) {
-      console.log(error);
       toast.error("Failed to post opinion");
     }
   };
@@ -256,7 +254,7 @@ const DownNav = () => {
       <ul className="flex justify-around items-center py-2">
 
         <li >
-        <NavLink
+          <NavLink
             to="/nearby-books"
             className={({ isActive }) =>
               isActive ? "text-[32px] text-blue-500" : "text-[32px] text-gray-700"
@@ -268,9 +266,8 @@ const DownNav = () => {
 
         <div
           id="dropdown"
-          className={`z-10 ${
-            isOpen ? "block" : "hidden"
-          } bg-gray-200 absolute rounded-lg mb-[510px] w-full p-5 mx-2 shadow-lg `}
+          className={`z-10 ${isOpen ? "block" : "hidden"
+            } bg-gray-200 absolute rounded-lg mb-[510px] w-full p-5 mx-2 shadow-lg `}
         >
           <div className=" text-xl font-medium">
             <h1 className="text-lg mb-3 text-center border-b-2 pb-2 ">
@@ -374,9 +371,8 @@ const DownNav = () => {
         <li
           id="dropdownDefaultButton"
           onClick={toggleDropdown}
-          className={`${
-            isOpen ? "rotate-45" : "rotate-0"
-          } transition-all font-bold text-3xl text-gray-700`}
+          className={`${isOpen ? "rotate-45" : "rotate-0"
+            } transition-all font-bold text-3xl text-gray-700`}
         >
           <FaPlusCircle />
         </li>

@@ -13,12 +13,12 @@ const useAllPdfBook = () => {
   } = useQuery({
     queryKey: ["pdfBooks"],
     queryFn: async () => {
-      const res = await axios.get("https://fly-book-server-lzu4.onrender.com/pdf-books", {
+      const res = await axios.get("https://api.flybook.com.bd/pdf-books", {
       });
       return res.data;
     },
     onError: (err) => {
-      // Handle error here
+      // Handle error hereP
       console.error("Error fetching pdf:", err);
     },
     retry: 2, // retry the query twice in case of failure

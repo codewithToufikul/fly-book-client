@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { FileText, Users, Shield, Lock, Eye, AlertTriangle, CheckCircle, XCircle, Mail, Scale, UserCheck, Globe, Book } from 'lucide-react'
+import { FileText, Users, Shield, Lock, Eye, AlertTriangle, CheckCircle, XCircle, Mail, Scale, UserCheck, Globe, Book, ShieldAlert } from 'lucide-react'
+import { Link } from 'react-router'
 import Navbar from '../../Components/Navbar/Navbar'
 import DownNav from '../../Components/DownNav/DownNav'
 
@@ -51,9 +52,11 @@ const TermsConditions = () => {
               <p className="text-red-700 text-sm">Keep your password safe and don't share it with others</p>
             </div>
             <div className="bg-purple-50 p-6 rounded-xl border border-purple-200 text-center">
-              <XCircle className="w-12 h-12 text-purple-600 mx-auto mb-4" />
-              <h4 className="font-semibold text-purple-800 mb-2">Account Deletion</h4>
-              <p className="text-purple-700 text-sm">You can delete your account at any time by contacting us</p>
+              <Link to="/delete-account" className="block hover:opacity-80 transition-opacity">
+                <XCircle className="w-12 h-12 text-purple-600 mx-auto mb-4" />
+                <h4 className="font-semibold text-purple-800 mb-2">Account Deletion</h4>
+                <p className="text-purple-700 text-sm underline decoration-purple-300">Detailed guidelines for deleting your account can be found here</p>
+              </Link>
             </div>
           </div>
         </div>
@@ -75,7 +78,7 @@ const TermsConditions = () => {
               <ul className="space-y-3">
                 {[
                   "Share your thoughts, stories, creative content, and learning experiences",
-                  "Join groups, comment, and engage respectfully with others", 
+                  "Join groups, comment, and engage respectfully with others",
                   "Report harmful or inappropriate behavior"
                 ].map((item, index) => (
                   <li key={index} className="flex items-start">
@@ -133,14 +136,14 @@ const TermsConditions = () => {
               <p className="text-orange-700 text-sm">Don't post anything that infringes copyright or violates someone else's rights</p>
             </div>
           </div>
-          
+
           <div className="bg-yellow-50 p-6 rounded-xl border border-yellow-200">
             <div className="flex items-start">
               <AlertTriangle className="w-6 h-6 text-yellow-600 mr-3 mt-1 flex-shrink-0" />
               <div>
                 <h4 className="font-semibold text-yellow-800 mb-2">Important Note</h4>
                 <p className="text-yellow-700">
-                  By sharing content on FlyBook, you grant us a non-exclusive license to display, distribute, and promote your content 
+                  By sharing content on FlyBook, you grant us a non-exclusive license to display, distribute, and promote your content
                   within our platform to help build our educational community. You retain full ownership of your intellectual property.
                 </p>
               </div>
@@ -226,8 +229,8 @@ const TermsConditions = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50">
-      <Navbar/>
-      
+      <Navbar />
+
       {/* Header Section */}
       <div className="relative bg-gradient-to-r from-indigo-600 via-blue-600 to-purple-600 text-white py-20">
         <div className="absolute inset-0 bg-black/10"></div>
@@ -237,7 +240,7 @@ const TermsConditions = () => {
           </div>
           <h1 className="text-4xl md:text-6xl font-bold mb-6">Terms of Service</h1>
           <p className="text-xl md:text-2xl text-blue-100 max-w-4xl mx-auto leading-relaxed">
-            Welcome to FlyBook! These Terms govern your access to and use of our platform, 
+            Welcome to FlyBook! These Terms govern your access to and use of our platform,
             including our website, mobile services, and community features.
           </p>
           <div className="mt-8">
@@ -269,11 +272,10 @@ const TermsConditions = () => {
               <button
                 key={link.id}
                 onClick={() => scrollToSection(link.id)}
-                className={`whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
-                  activeSection === link.id
-                    ? 'bg-indigo-100 text-indigo-700'
-                    : 'text-gray-600 hover:text-indigo-600 hover:bg-indigo-50'
-                }`}
+                className={`whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${activeSection === link.id
+                  ? 'bg-indigo-100 text-indigo-700'
+                  : 'text-gray-600 hover:text-indigo-600 hover:bg-indigo-50'
+                  }`}
               >
                 {link.title}
               </button>
@@ -297,11 +299,10 @@ const TermsConditions = () => {
                   <button
                     key={link.id}
                     onClick={() => scrollToSection(link.id)}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors duration-200 ${
-                      activeSection === link.id
-                        ? 'bg-indigo-100 text-indigo-700 font-medium'
-                        : 'text-gray-600 hover:text-indigo-600 hover:bg-indigo-50'
-                    }`}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors duration-200 ${activeSection === link.id
+                      ? 'bg-indigo-100 text-indigo-700 font-medium'
+                      : 'text-gray-600 hover:text-indigo-600 hover:bg-indigo-50'
+                      }`}
                   >
                     {link.title}
                   </button>
@@ -342,6 +343,18 @@ const TermsConditions = () => {
               </div>
             ))}
 
+            {/* CSAE Safety Section */}
+            <div className="bg-red-50 rounded-2xl shadow-lg p-8 border border-red-200 text-center mb-10">
+              <ShieldAlert className="w-16 h-16 mx-auto mb-6 text-red-600" />
+              <h2 className="text-3xl font-bold text-red-900 mb-4">Child Safety (CSAE) Policy</h2>
+              <p className="text-red-700 mb-6 text-lg max-w-2xl mx-auto">
+                FlyBook maintains a zero-tolerance policy for child sexual abuse material and exploitation. Violations result in permanent bans and legal action.
+              </p>
+              <Link to="/csae-safety" className="inline-flex items-center px-8 py-3 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-all shadow-lg hover:shadow-red-200">
+                Full CSAE Policy & Reporting
+              </Link>
+            </div>
+
             {/* Contact Section */}
             <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl shadow-xl p-8 text-white text-center">
               <Mail className="w-16 h-16 mx-auto mb-6 opacity-90" />
@@ -357,13 +370,11 @@ const TermsConditions = () => {
             </div>
 
             {/* Final Agreement */}
-            <div className={`bg-white rounded-2xl shadow-lg p-8 border-2 transition-all duration-300 ${
-              acceptedTerms ? 'border-green-300 bg-green-50' : 'border-gray-200'
-            }`}>
+            <div className={`bg-white rounded-2xl shadow-lg p-8 border-2 transition-all duration-300 ${acceptedTerms ? 'border-green-300 bg-green-50' : 'border-gray-200'
+              }`}>
               <div className="text-center">
-                <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 ${
-                  acceptedTerms ? 'bg-green-100' : 'bg-gray-100'
-                }`}>
+                <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 ${acceptedTerms ? 'bg-green-100' : 'bg-gray-100'
+                  }`}>
                   {acceptedTerms ? (
                     <CheckCircle className="w-8 h-8 text-green-600" />
                   ) : (
@@ -374,7 +385,7 @@ const TermsConditions = () => {
                   {acceptedTerms ? 'Terms Accepted!' : 'Ready to Join FlyBook?'}
                 </h3>
                 <p className="text-gray-700 mb-6">
-                  {acceptedTerms 
+                  {acceptedTerms
                     ? 'Thank you for reading and accepting our Terms of Service. Welcome to the FlyBook community!'
                     : 'Please review and accept our Terms of Service to continue using FlyBook.'
                   }
@@ -393,7 +404,7 @@ const TermsConditions = () => {
       </div>
 
       <div className="mt-12">
-        <DownNav/>
+        <DownNav />
       </div>
     </div>
   )

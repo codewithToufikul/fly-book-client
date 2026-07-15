@@ -17,6 +17,10 @@ import { Link, useNavigate } from "react-router";
 import usePublicAxios from "../../../Hooks/usePublicAxios";
 import toast from "react-hot-toast";
 import useCart from "../Hooks/useCart";
+import AdsterraNativeBanner from "../../../Components/AdsterraNativeBanner";
+import AdsterraBanner300 from "../../../Components/AdsterraBanner300";
+import AdsterraMobile320x50 from "../../../Components/AdsterraMobile320x50";
+import Adsterra160x300 from "../../../Components/Adsterra160x300";
 
 const MarketplaceHome = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -231,11 +235,10 @@ const MarketplaceHome = () => {
             <button
               key={index}
               onClick={() => setCurrentSlide(index)}
-              className={`transition-all duration-300 ${
-                currentSlide === index
-                  ? "w-6 sm:w-8 h-2 sm:h-3 bg-white rounded-full"
-                  : "w-2 sm:w-3 h-2 sm:h-3 bg-white/50 hover:bg-white/75 rounded-full"
-              }`}
+              className={`transition-all duration-300 ${currentSlide === index
+                ? "w-6 sm:w-8 h-2 sm:h-3 bg-white rounded-full"
+                : "w-2 sm:w-3 h-2 sm:h-3 bg-white/50 hover:bg-white/75 rounded-full"
+                }`}
             />
           ))}
         </div>
@@ -269,9 +272,8 @@ const MarketplaceHome = () => {
       <div
         className={`
         fixed top-16 bottom-0 left-0 z-40 w-60 sm:w-64 bg-white/90 backdrop-blur-xl border-r border-teal-100 transform 
-        ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        } lg:translate-x-0 lg:bg-white/70 lg:backdrop-blur-xl
+        ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          } lg:translate-x-0 lg:bg-white/70 lg:backdrop-blur-xl
         transition-transform duration-300 ease-in-out overflow-y-auto
       `}
       >
@@ -306,19 +308,18 @@ const MarketplaceHome = () => {
                 <div className="group flex items-center justify-between p-2 sm:p-2.5 text-gray-700 hover:bg-gradient-to-r hover:from-teal-50 hover:to-teal-100 rounded-xl transition-all duration-300 border border-transparent hover:border-teal-200 hover:shadow-sm">
                   <div className="flex items-center space-x-2">
                     <div
-                      className={`w-1.5 h-1.5 rounded-full bg-gradient-to-r ${
-                        index % 6 === 0
-                          ? "from-red-400 to-pink-400"
-                          : index % 6 === 1
+                      className={`w-1.5 h-1.5 rounded-full bg-gradient-to-r ${index % 6 === 0
+                        ? "from-red-400 to-pink-400"
+                        : index % 6 === 1
                           ? "from-blue-400 to-cyan-400"
                           : index % 6 === 2
-                          ? "from-green-400 to-emerald-400"
-                          : index % 6 === 3
-                          ? "from-yellow-400 to-orange-400"
-                          : index % 6 === 4
-                          ? "from-purple-400 to-indigo-400"
-                          : "from-teal-400 to-blue-400"
-                      }`}
+                            ? "from-green-400 to-emerald-400"
+                            : index % 6 === 3
+                              ? "from-yellow-400 to-orange-400"
+                              : index % 6 === 4
+                                ? "from-purple-400 to-indigo-400"
+                                : "from-teal-400 to-blue-400"
+                        }`}
                     />
                     <span className="text-sm font-medium group-hover:text-teal-800 transition-colors truncate">
                       {category.name}
@@ -406,11 +407,10 @@ const MarketplaceHome = () => {
               <Star
                 key={i}
                 size={12}
-                className={`sm:w-3.5 sm:h-3.5 ${
-                  i < Math.floor(product.rating || 0)
-                    ? "text-yellow-400 fill-current"
-                    : "text-gray-300"
-                }`}
+                className={`sm:w-3.5 sm:h-3.5 ${i < Math.floor(product.rating || 0)
+                  ? "text-yellow-400 fill-current"
+                  : "text-gray-300"
+                  }`}
               />
             ))}
           </div>
@@ -538,88 +538,133 @@ const MarketplaceHome = () => {
       <div className="flex">
         <Sidebar />
 
-        {/* Main Content - Updated margin for smaller sidebar */}
-        <div className="flex-1 lg:ml-64">
-          <div className="max-w-full lg:max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-6 lg:py-8">
-            {/* Hero Section */}
-            <div className="mb-8 sm:mb-12">
-              <HeroBanner />
-            </div>
+        {/* Main Content */}
+        <div className="flex-1 lg:ml-60">
+          <div className="max-w-full lg:max-w-[1400px] mx-auto px-2 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8">
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
 
-            {/* Enhanced Search Bar for Mobile */}
-            <div className="md:hidden mb-6 sm:mb-10 px-2">
-              <form onSubmit={handleSearch} className="relative">
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search for anything..."
-                  className="w-full pl-12 pr-16 py-3 sm:pl-14 sm:pr-20 sm:py-4 border-2 border-teal-200 rounded-2xl sm:rounded-3xl focus:ring-4 focus:ring-teal-100 focus:border-teal-500 bg-white shadow-sm text-base sm:text-lg placeholder-gray-500"
+              {/* Product Feed Area */}
+              <div className="xl:col-span-9">
+                {/* Hero Section */}
+                <div className="mb-8">
+                  <HeroBanner />
+                </div>
+
+                {/* 🎯 AD PLACEMENT 1: Top Native Banner */}
+                <div className="mb-8">
+                  <AdsterraNativeBanner />
+                </div>
+
+                {/* Enhanced Search Bar for Mobile */}
+                <div className="md:hidden mb-6 sm:mb-10 px-2">
+                  <form onSubmit={handleSearch} className="relative">
+                    <input
+                      type="text"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Search for anything..."
+                      className="w-full pl-12 pr-16 py-3 sm:pl-14 sm:pr-20 sm:py-4 border-2 border-teal-200 rounded-2xl sm:rounded-3xl focus:ring-4 focus:ring-teal-100 focus:border-teal-500 bg-white shadow-sm text-base sm:text-lg placeholder-gray-500"
+                    />
+                    <Search className="absolute left-4 top-3.5 sm:left-5 sm:top-5 h-5 w-5 sm:h-6 sm:w-6 text-gray-400" />
+                    <button
+                      type="submit"
+                      className="absolute right-1 top-1 sm:right-2 sm:top-2 bg-gradient-to-r from-teal-600 to-teal-700 text-white px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl sm:rounded-2xl hover:shadow-lg transition-all duration-300 font-semibold text-sm sm:text-base"
+                    >
+                      Search
+                    </button>
+                  </form>
+                </div>
+
+                {/* Product Sections - No View All for Flash Deals and Featured */}
+                <ProductSection
+                  title="Flash Deals"
+                  emoji="⚡"
+                  products={data.bestDealProducts}
+                  showViewAll={false}
+                  gradient="from-teal-700 to-teal-800"
                 />
-                <Search className="absolute left-4 top-3.5 sm:left-5 sm:top-5 h-5 w-5 sm:h-6 sm:w-6 text-gray-400" />
-                <button
-                  type="submit"
-                  className="absolute right-1 top-1 sm:right-2 sm:top-2 bg-gradient-to-r from-teal-600 to-teal-700 text-white px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl sm:rounded-2xl hover:shadow-lg transition-all duration-300 font-semibold text-sm sm:text-base"
-                >
-                  Search
-                </button>
-              </form>
+
+                <ProductSection
+                  title="Featured Collection"
+                  emoji="🎯"
+                  products={data.featuredProducts}
+                  showViewAll={false}
+                  gradient="from-teal-600 to-teal-700"
+                />
+
+                {/* 🎯 AD PLACEMENT 2: Middle Native Banner */}
+                <div className="my-10">
+                  <AdsterraNativeBanner />
+                </div>
+
+                <ProductSection
+                  title="New Arrivals"
+                  emoji="✨"
+                  products={data.latestProducts}
+                  showViewAll={true}
+                  gradient="from-teal-500 to-teal-600"
+                />
+
+                <ProductSection
+                  title="Top Rated"
+                  emoji="🏆"
+                  products={data.topRatingProducts}
+                  showViewAll={true}
+                  gradient="from-teal-800 to-teal-900"
+                />
+
+                <ProductSection
+                  title="Trending Now"
+                  emoji="🔥"
+                  products={data.popularCategoryProducts}
+                  showViewAll={true}
+                  gradient="from-teal-700 to-cyan-700"
+                />
+
+                {/* Electronics Section */}
+                {electronicsProducts.length > 0 && (
+                  <ProductSection
+                    title="Electronics Hub"
+                    emoji="📱"
+                    products={electronicsProducts}
+                    showViewAll={true}
+                    gradient="from-teal-600 to-cyan-600"
+                  />
+                )}
+
+                {/* 🎯 AD PLACEMENT 3: Bottom Native Banner */}
+                <div className="mt-12">
+                  <AdsterraNativeBanner />
+                </div>
+
+                {/* Mobile Footer Ad */}
+                <div className="lg:hidden mt-8">
+                  <AdsterraMobile320x50 />
+                </div>
+              </div>
+
+              {/* Right Sidebar Ad Area */}
+              <div className="hidden xl:block xl:col-span-3">
+                <div className="sticky top-20 space-y-8">
+                  {/* Vertical Ad */}
+                  <div className="bg-white rounded-3xl shadow-lg border border-teal-50 p-6 flex justify-center overflow-hidden">
+                    <Adsterra160x300 />
+                  </div>
+
+                  {/* Box Ad */}
+                  <div className="bg-white rounded-3xl shadow-lg border border-teal-50 p-4 flex justify-center items-center">
+                    <AdsterraBanner300 />
+                  </div>
+
+                  {/* Shopping Tip/Promo */}
+                  <div className="bg-gradient-to-br from-teal-600 to-teal-800 rounded-3xl p-6 text-white shadow-xl">
+                    <h3 className="text-xl font-bold mb-2">Fast Delivery 🚚</h3>
+                    <p className="text-teal-50 text-sm">Get your orders delivered faster than ever with our premium logistics partners.</p>
+                  </div>
+                </div>
+              </div>
             </div>
-
-            {/* Product Sections - No View All for Flash Deals and Featured */}
-            <ProductSection
-              title="Flash Deals"
-              emoji="⚡"
-              products={data.bestDealProducts}
-              showViewAll={false}
-              gradient="from-teal-700 to-teal-800"
-            />
-
-            <ProductSection
-              title="Featured Collection"
-              emoji="🎯"
-              products={data.featuredProducts}
-              showViewAll={false}
-              gradient="from-teal-600 to-teal-700"
-            />
-
-            <ProductSection
-              title="New Arrivals"
-              emoji="✨"
-              products={data.latestProducts}
-              showViewAll={true}
-              gradient="from-teal-500 to-teal-600"
-            />
-
-            <ProductSection
-              title="Top Rated"
-              emoji="🏆"
-              products={data.topRatingProducts}
-              showViewAll={true}
-              gradient="from-teal-800 to-teal-900"
-            />
-
-            <ProductSection
-              title="Trending Now"
-              emoji="🔥"
-              products={data.popularCategoryProducts}
-              showViewAll={true}
-              gradient="from-teal-700 to-cyan-700"
-            />
-
-            {/* Electronics Section */}
-            {electronicsProducts.length > 0 && (
-              <ProductSection
-                title="Electronics Hub"
-                emoji="📱"
-                products={electronicsProducts}
-                showViewAll={true}
-                gradient="from-teal-600 to-cyan-600"
-              />
-            )}
           </div>
-
-          {/* Footer */}
           <MFooter />
         </div>
       </div>

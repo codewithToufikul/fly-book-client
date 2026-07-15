@@ -20,7 +20,6 @@ const AdminProducts = () => {
       const namesOnly = res.data.categories.map((cat) => cat.name);
       setCategories(namesOnly);
     } catch (error) {
-      console.log(error);
       Swal.fire("Error", "Failed to fetch categories", "error");
     }
   };
@@ -80,8 +79,7 @@ const AdminProducts = () => {
 
       Swal.fire(
         "Updated!",
-        `Product ${
-          updated.isFeatured ? "marked as Featured" : "removed from Featured"
+        `Product ${updated.isFeatured ? "marked as Featured" : "removed from Featured"
         }`,
         "success"
       );
@@ -295,13 +293,12 @@ const AdminProducts = () => {
                       </p>
                       <div className="flex items-center justify-between">
                         <p
-                          className={`text-xs ${
-                            product.stock > 10
+                          className={`text-xs ${product.stock > 10
                               ? "text-green-600"
                               : product.stock > 0
-                              ? "text-yellow-600"
-                              : "text-red-600"
-                          }`}
+                                ? "text-yellow-600"
+                                : "text-red-600"
+                            }`}
                         >
                           📦 Stock: {product.stock || 0}
                         </p>
@@ -337,11 +334,10 @@ const AdminProducts = () => {
                     {/* Feature Toggle Button */}
                     <button
                       onClick={() => handleFeaturedToggle(product)}
-                      className={`flex-1 flex items-center justify-center ${
-                        product.isFeatured
+                      className={`flex-1 flex items-center justify-center ${product.isFeatured
                           ? "bg-yellow-500 hover:bg-yellow-600"
                           : "bg-gray-400 hover:bg-gray-500"
-                      } text-white py-1.5 sm:py-2 px-2 sm:px-3 rounded-lg transition-colors`}
+                        } text-white py-1.5 sm:py-2 px-2 sm:px-3 rounded-lg transition-colors`}
                     >
                       <Star
                         size={16}

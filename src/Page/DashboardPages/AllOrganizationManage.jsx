@@ -5,7 +5,7 @@ const AllOrganizationManage = () => {
     queryKey: ["organizations"],
     queryFn: async () => {
       const response = await fetch(
-        "https://fly-book-server-lzu4.onrender.com/api/v1/organizations"
+        "https://api.flybook.com.bd/api/v1/organizations"
       );
       const data = await response.json();
       return data;

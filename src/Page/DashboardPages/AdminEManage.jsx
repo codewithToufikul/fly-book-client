@@ -8,7 +8,7 @@ function AdminEManage() {
     useEffect(() => {
         const fetchOrganizations = async () => {
             try {
-                const response = await fetch("https://fly-book-server-lzu4.onrender.com/organizations/activities");
+                const response = await fetch("https://api.flybook.com.bd/organizations/activities");
                 const result = await response.json();
 
                 if (result.success) {
@@ -30,7 +30,6 @@ function AdminEManage() {
     if (error) return <div>{error}</div>;
 
     const activities = organizations[0]?.activities || [];
-    console.log(organizations);
     const events = activities.filter(activity => activity.event === true);
     return (
         <div>

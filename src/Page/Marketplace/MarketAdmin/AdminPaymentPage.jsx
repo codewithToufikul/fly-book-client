@@ -23,7 +23,9 @@ const AdminPaymentPage = () => {
       const res = await axiosPublic.get(`/admin-withdrawData`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      setWithdrawData(res.data.withdrawData || []);
+      const allData = res.data.withdrawData || [];
+      const sellerData = allData.filter(item => item.userType !== 'general');
+      setWithdrawData(sellerData);
     } catch (error) {
       console.error(error);
       Swal.fire("Error", "Failed to fetch withdraw request", "error");
@@ -64,7 +66,7 @@ const AdminPaymentPage = () => {
   // Get status badge styling
   const getStatusBadge = (status) => {
     const baseClasses = "px-3 py-1 rounded-full text-xs font-semibold";
-    
+
     switch (status) {
       case 'pending':
         return `${baseClasses} bg-yellow-100 text-yellow-800`;
@@ -98,21 +100,22 @@ const AdminPaymentPage = () => {
   // Filter withdrawals
   const filteredWithdraws = withdrawData.filter(withdraw => {
     const statusMatch = filterStatus === "all" || withdraw.status === filterStatus;
-    const methodMatch = filterMethod === "all" || withdraw.method.toLowerCase() === filterMethod.toLowerCase();
+    const method = typeof withdraw.method === 'string' ? withdraw.method : '';
+    const methodMatch = filterMethod === "all" || method.toLowerCase() === filterMethod.toLowerCase();
     return statusMatch && methodMatch;
   });
 
   // Get unique methods for filter
-  const uniqueMethods = [...new Set(withdrawData.map(w => w.method))];
+  const uniqueMethods = [...new Set(withdrawData.map(w => typeof w.method === 'string' ? w.method : '').filter(Boolean))];
 
   // Statistics
   const stats = {
     total: withdrawData.length,
-    pending: withdrawData.filter(w => w.status === 'pending').length,
-    approved: withdrawData.filter(w => w.status === 'approved').length,
-    rejected: withdrawData.filter(w => w.status === 'rejected').length,
-    totalAmount: withdrawData.reduce((sum, w) => sum + w.amount, 0),
-    pendingAmount: withdrawData.filter(w => w.status === 'pending').reduce((sum, w) => sum + w.amount, 0)
+    pending: withdrawData.filter(w => String(w.status) === 'pending').length,
+    approved: withdrawData.filter(w => String(w.status) === 'approved').length,
+    rejected: withdrawData.filter(w => String(w.status) === 'rejected').length,
+    totalAmount: withdrawData.reduce((sum, w) => sum + (Number(w.amount) || 0), 0),
+    pendingAmount: withdrawData.filter(w => String(w.status) === 'pending').reduce((sum, w) => sum + (Number(w.amount) || 0), 0)
   };
 
   if (loading) {
@@ -184,7 +187,7 @@ const AdminPaymentPage = () => {
             >
               <option value="all">All Methods</option>
               {uniqueMethods.map(method => (
-                <option key={method} value={method}>{method}</option>
+                <option key={String(method)} value={String(method)}>{String(method)}</option>
               ))}
             </select>
           </div>
@@ -199,7 +202,7 @@ const AdminPaymentPage = () => {
       ) : (
         <div className="space-y-4">
           {filteredWithdraws.map((withdraw) => (
-            <div key={withdraw._id} className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+            <div key={String(withdraw._id)} className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
               {/* Withdraw Header */}
               <div className="p-4 md:p-6 border-b border-gray-100">
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -207,17 +210,17 @@ const AdminPaymentPage = () => {
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-3">
                       <h3 className="font-semibold text-lg text-gray-900 flex items-center gap-2">
                         {getMethodIcon(withdraw.method)}
-                        Withdraw #{withdraw._id.slice(-8)}
+                        Withdraw #{String(withdraw._id || '').slice(-8)}
                       </h3>
                       <span className={getStatusBadge(withdraw.status)}>
                         {withdraw.status.toUpperCase()}
                       </span>
                     </div>
-                    
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
                       <div>
                         <span className="font-medium text-gray-900">Seller ID:</span>
-                        <p className="text-gray-600">{withdraw.sellerId.slice(-8)}</p>
+                        <p className="text-gray-600">{String(withdraw.sellerId || '').slice(-8)}</p>
                       </div>
                       <div>
                         <span className="font-medium text-gray-900">Amount:</span>
@@ -225,7 +228,7 @@ const AdminPaymentPage = () => {
                       </div>
                       <div>
                         <span className="font-medium text-gray-900">Method:</span>
-                        <p className="text-gray-600">{withdraw.method}</p>
+                        <p className="text-gray-600">{String(withdraw.method || '')}</p>
                       </div>
                       <div>
                         <span className="font-medium text-gray-900">Request Date:</span>
@@ -257,11 +260,11 @@ const AdminPaymentPage = () => {
                       {withdraw.methodDetails ? (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                           {Object.entries(withdraw.methodDetails).map(([key, value]) => (
-                            <div key={key}>
+                            <div key={String(key)}>
                               <span className="font-medium text-gray-700 capitalize">
                                 {key.replace(/([A-Z])/g, ' $1').trim()}:
                               </span>
-                              <p className="text-gray-600 mt-1">{value}</p>
+                              <p className="text-gray-600 mt-1">{typeof value === 'object' ? JSON.stringify(value) : String(value)}</p>
                             </div>
                           ))}
                         </div>
@@ -301,40 +304,37 @@ const AdminPaymentPage = () => {
                       <div className="flex flex-col sm:flex-row gap-3">
                         <button
                           onClick={() => updateWithdrawStatus(withdraw._id, "pending")}
-                          className={`px-4 py-2 rounded-md text-white font-medium transition-colors duration-200 ${
-                            withdraw.status === 'pending' 
-                              ? 'bg-yellow-400 cursor-not-allowed' 
-                              : 'bg-yellow-600 hover:bg-yellow-700'
-                          }`}
+                          className={`px-4 py-2 rounded-md text-white font-medium transition-colors duration-200 ${withdraw.status === 'pending'
+                            ? 'bg-yellow-400 cursor-not-allowed'
+                            : 'bg-yellow-600 hover:bg-yellow-700'
+                            }`}
                           disabled={withdraw.status === 'pending'}
                         >
                           Mark as Pending
                         </button>
                         <button
                           onClick={() => updateWithdrawStatus(withdraw._id, "approved")}
-                          className={`px-4 py-2 rounded-md text-white font-medium transition-colors duration-200 ${
-                            withdraw.status === 'approved' 
-                              ? 'bg-green-400 cursor-not-allowed' 
-                              : 'bg-green-600 hover:bg-green-700'
-                          }`}
+                          className={`px-4 py-2 rounded-md text-white font-medium transition-colors duration-200 ${withdraw.status === 'approved'
+                            ? 'bg-green-400 cursor-not-allowed'
+                            : 'bg-green-600 hover:bg-green-700'
+                            }`}
                           disabled={withdraw.status === 'approved'}
                         >
                           Approve Request
                         </button>
                         <button
                           onClick={() => updateWithdrawStatus(withdraw._id, "rejected")}
-                          className={`px-4 py-2 rounded-md text-white font-medium transition-colors duration-200 ${
-                            withdraw.status === 'rejected' 
-                              ? 'bg-red-400 cursor-not-allowed' 
-                              : 'bg-red-600 hover:bg-red-700'
-                          }`}
+                          className={`px-4 py-2 rounded-md text-white font-medium transition-colors duration-200 ${withdraw.status === 'rejected'
+                            ? 'bg-red-400 cursor-not-allowed'
+                            : 'bg-red-600 hover:bg-red-700'
+                            }`}
                           disabled={withdraw.status === 'rejected'}
                         >
                           Reject Request
                         </button>
                       </div>
                       <p className="text-sm text-gray-500 mt-3">
-                        Current status: <span className="font-semibold capitalize">{withdraw.status}</span>
+                        Current status: <span className="font-semibold capitalize">{String(withdraw.status || '')}</span>
                       </p>
                     </div>
                   </div>
@@ -399,27 +399,11 @@ const AdminPaymentPage = () => {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-2">
-              {["pending", "approved", "rejected"].map((status) => (
-                <button
-                  key={status}
-                  className={`px-4 py-2 rounded text-white font-medium ${
-                    status === "approved" 
-                      ? "bg-green-600 hover:bg-green-700" 
-                      : status === "pending"
-                      ? "bg-yellow-600 hover:bg-yellow-700"
-                      : "bg-red-600 hover:bg-red-700"
-                  }`}
-                  onClick={() => updateWithdrawStatus(selectedWithdraw._id, status)}
-                >
-                  {status.charAt(0).toUpperCase() + status.slice(1)}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
-      )}
-    </div>
+      )
+      }
+    </div >
   );
 };
 

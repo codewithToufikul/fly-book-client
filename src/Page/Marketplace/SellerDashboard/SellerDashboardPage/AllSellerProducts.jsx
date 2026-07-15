@@ -19,7 +19,6 @@ const AllSellerProducts = () => {
       const namesOnly = res.data.categories.map((cat) => cat.name);
       setCategories(namesOnly);
     } catch (error) {
-      console.log(error);
       Swal.fire("Error", "Failed to fetch categories", "error");
     }
   };
@@ -73,21 +72,21 @@ const AllSellerProducts = () => {
   const handleFormChange = (e) => {
     const { name, value } = e.target;
     const newFormData = { ...formData, [name]: value };
-    
+
     // Auto-calculate discount when original price or current price changes
     if (name === 'originalPrice' || name === 'price') {
       const originalPrice = parseFloat(newFormData.originalPrice || 0);
       const currentPrice = parseFloat(newFormData.price || 0);
       newFormData.discount = calculateDiscount(originalPrice, currentPrice);
     }
-    
+
     setFormData(newFormData);
   };
 
   const handleEdit = async (e) => {
     e.preventDefault();
     const form = e.target;
-    
+
     const updatedProduct = {
       title: form.title.value,
       description: form.description.value,
@@ -109,13 +108,13 @@ const AllSellerProducts = () => {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-      
+
       setProducts(
         products.map((p) =>
           p._id === editingProduct._id ? { ...p, ...updatedProduct } : p
         )
       );
-      
+
       setEditingProduct(null);
       setFormData({});
       Swal.fire("Updated!", "Product updated successfully", "success");
@@ -162,7 +161,7 @@ const AllSellerProducts = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-teal-50 p-3 sm:p-4 md:p-6">
       <div className="max-w-7xl mx-auto">
-        
+
         {/* Header Section */}
         <div className="mb-4 sm:mb-6">
           <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 border border-gray-100">
@@ -179,7 +178,7 @@ const AllSellerProducts = () => {
                 <span className="text-xl sm:text-2xl">📦</span>
               </div>
             </div>
-            
+
             {/* Stats Bar */}
             <div className="mt-4 pt-4 border-t border-gray-100">
               <div className="flex items-center justify-between text-sm">
@@ -230,13 +229,13 @@ const AllSellerProducts = () => {
                     </div>
                   )}
                 </div>
-                
+
                 {/* Product Info */}
                 <div className="p-2 sm:p-3 lg:p-4">
                   <h2 className="text-sm sm:text-base lg:text-lg font-semibold mb-2 line-clamp-2 leading-tight" title={product.title}>
                     {product.title}
                   </h2>
-                  
+
                   {/* Price Section */}
                   <div className="space-y-1 mb-3">
                     <div className="flex items-center gap-1 sm:gap-2 flex-wrap">
@@ -249,7 +248,7 @@ const AllSellerProducts = () => {
                         </span>
                       )}
                     </div>
-                    
+
                     {/* Category and Stock - Mobile Optimized */}
                     <div className="space-y-1">
                       <p className="text-xs text-gray-600 truncate" title={product.category}>
@@ -311,16 +310,16 @@ const AllSellerProducts = () => {
         {/* Enhanced Edit Modal - Mobile Optimized */}
         {editingProduct && (
           <div className="fixed inset-0 flex items-center justify-center z-50 p-2 sm:p-4">
-            <div 
+            <div
               className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"
               onClick={() => {
                 setEditingProduct(null);
                 setFormData({});
               }}
             />
-            
+
             <div className="bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-2xl max-h-[95vh] sm:max-h-[90vh] overflow-hidden relative">
-              
+
               {/* Modal Header */}
               <div className="sticky top-0 bg-white border-b px-4 sm:px-6 py-3 sm:py-4 rounded-t-xl sm:rounded-t-2xl z-10">
                 <div className="flex justify-between items-center">
@@ -340,7 +339,7 @@ const AllSellerProducts = () => {
               {/* Modal Content */}
               <div className="overflow-y-auto max-h-[calc(95vh-60px)] sm:max-h-[calc(90vh-80px)]">
                 <form onSubmit={handleEdit} className="p-4 sm:p-6 space-y-4 sm:space-y-6">
-                  
+
                   {/* Title */}
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">

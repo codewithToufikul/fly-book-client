@@ -10,7 +10,6 @@ const CoinEarningProvider = ({ children }) => {
   const { isActive, totalMinutes } = useCoinEarning();
 
   useEffect(() => {
-    console.log("🎯 CoinEarningProvider mounted", { isActive, totalMinutes });
   }, [isActive, totalMinutes]);
 
   return <>{children}</>;

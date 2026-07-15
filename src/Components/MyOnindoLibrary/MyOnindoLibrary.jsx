@@ -91,7 +91,6 @@ const MyOnindoLibrary = () => {
           toast.success("Book Added!");
           window.location.reload();
         } catch (error) {
-          console.log(error);
         }
       } else {
         console.error("Image upload failed:", data);
@@ -115,8 +114,8 @@ const MyOnindoLibrary = () => {
                   isActive
                     ? "btn text-sm bg-gray-200"
                     : isPending
-                    ? "pending"
-                    : "btn text-sm bg-white"
+                      ? "pending"
+                      : "btn text-sm bg-white"
                 }
                 to={"/my-onindo-library/book-request"}
               >

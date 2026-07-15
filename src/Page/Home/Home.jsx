@@ -49,7 +49,13 @@ const Home = () => {
   const [postLikes, setPostLikes] = useState({});
   const queryClient = useQueryClient();
   const [userCountry, setUserCountry] = useState("");
-  const [targetLang, setTargetLang] = useState("eng_Latn");
+  const [targetLang, setTargetLang] = useState(() => {
+    try {
+      return navigator.language.split("-")[0] || "en";
+    } catch {
+      return "en";
+    }
+  });
   const [translatedTexts, setTranslatedTexts] = useState({});
   const [showTranslates, setShowTranslates] = useState({});
   const [tLoadings, setTLoadings] = useState({});
@@ -97,8 +103,8 @@ const Home = () => {
 
         const url =
           activeCategory === "All"
-            ? "https://fly-book-server-lzu4.onrender.com/all-home-books"
-            : `https://fly-book-server-lzu4.onrender.com/all-home-books?category=${activeCategory}`;
+            ? "https://api.flybook.com.bd/all-home-books"
+            : `https://api.flybook.com.bd/all-home-books?category=${activeCategory}`;
 
         // Add timeout to prevent infinite loading (reduced to 8 seconds for faster response)
         const controller = new AbortController();
@@ -122,7 +128,7 @@ const Home = () => {
           }
           throw fetchError;
         }
-          
+
         if (!res.ok) {
           // If server returns error, try to return cached data
           const cachedData = queryClient.getQueryData(["adminPostData", activeCategory]);
@@ -133,24 +139,24 @@ const Home = () => {
           console.error(`API error: ${res.status} ${res.statusText}`);
           return [];
         }
-        
+
         const data = await res.json();
-        
+
         // Validate data is an array
         if (!Array.isArray(data)) {
-          
+
           return [];
         }
-        
+
         // Debug: Log first post to see structure
         if (data.length > 0) {
-          
+
         }
 
         // Data is already sorted by backend, use it directly
         // Only do client-side sort if needed (fallback)
         let sortedData = data;
-        
+
         // If data has date/time fields, ensure proper sorting
         if (data.length > 0 && (data[0].date || data[0].createdAt)) {
           sortedData = [...data].sort((a, b) => {
@@ -159,7 +165,7 @@ const Home = () => {
               if (a.createdAt && b.createdAt) {
                 return new Date(b.createdAt) - new Date(a.createdAt);
               }
-              
+
               // Fallback to date/time parsing
               const dateA = (a.date || "").replace(/["']/g, "").trim();
               const dateB = (b.date || "").replace(/["']/g, "").trim();
@@ -174,7 +180,7 @@ const Home = () => {
                     .split("/")
                     .map((n) => parseInt(n, 10));
                   if (!time) return new Date(year, month - 1, day).getTime();
-                  
+
                   const [timeStr, period] = time.split(" ");
                   const [hours, minutes, seconds = 0] = timeStr
                     .split(":")
@@ -204,26 +210,26 @@ const Home = () => {
             }
           });
         }
-        
+
         setVisiblePosts(sortedData.slice(0, POSTS_PER_PAGE));
         setCategoryLoading(false);
         return sortedData;
       } catch (error) {
         setCategoryLoading(false);
         console.error("Error fetching posts:", error);
-        
+
         // Try to return cached data as fallback
         const cachedData = queryClient.getQueryData(["adminPostData", activeCategory]);
         if (cachedData && Array.isArray(cachedData) && cachedData.length > 0) {
           console.warn("Error occurred - returning cached data as fallback");
           return cachedData;
         }
-        
+
         // Don't show toast for timeout errors (user already sees loading)
         if (!error.message.includes('timeout')) {
           toast.error("Failed to load posts. Please refresh the page.");
         }
-        
+
         // Return empty array instead of throwing to prevent infinite loading
         return []; // Return empty array so page can still render
       }
@@ -266,7 +272,7 @@ const Home = () => {
       MY: "ms",  // মালয় (Malaysia)
       ID: "id",  // ইন্দোনেশিয়ান (Indonesia)
       TH: "th",  // থাই (Thailand)
-      VN: "vi",  // ভিয়েতনামি (Vietnam)
+      VN: "vi",  // ভিয়েতনামi (Vietnam)
       MM: "my",  // বর্মি (Myanmar)
       CN: "zh",  // চাইনিজ (China)
       HK: "zh",  // চাইনিজ (Hong Kong)
@@ -312,12 +318,11 @@ const Home = () => {
       NZ: "en",  // ইংরেজি (New Zealand)
     };
 
-    setTargetLang(languageMap[countryCode] || "eng_Latn");
+    setTargetLang(languageMap[countryCode] || targetLang || "en");
   };
 
   const handleTranslate = async (postId, content) => {
     const detectedLang = franc(content);
-    console.log(targetLang, detectedLang);
     const targetLangCode = targetLang.split("_")[0];
     // যদি ভাষা 'ben' হয়, তবে অনুবাদ করার প্রয়োজন নেই
     if (detectedLang === targetLangCode) {
@@ -561,13 +566,12 @@ const Home = () => {
     return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
   };
 
-    const handleShare = async (postId) => {
-    const postUrl = `https://fly-book-server-lzu4.onrender.com/post-details/${postId}`;
+  const handleShare = async (postId) => {
+    const postUrl = `https://api.flybook.com.bd/post-details/${postId}`;
     try {
       await navigator.clipboard.writeText(postUrl);
       toast.success("Post Link Copied !")
     } catch (err) {
-      console.log(err)
     }
   };
 
@@ -647,252 +651,246 @@ const Home = () => {
                 </button>
               </div>
             ) : !data || data.length === 0 ? (
-                <div className="flex flex-col items-center justify-center min-h-[200px]">
-                  <p className="text-center text-gray-500">
-                    No posts available in{" "}
-                    {activeCategory === "All"
-                      ? "any category"
-                      : `the ${activeCategory} category`}
-                    .
-                  </p>
-                  {activeCategory !== "All" && (
-                    <button
-                      onClick={() => setActiveCategory("All")}
-                      className="mt-4 px-4 py-2 text-blue-600 hover:text-blue-800"
+              <div className="flex flex-col items-center justify-center min-h-[200px]">
+                <p className="text-center text-gray-500">
+                  No posts available in{" "}
+                  {activeCategory === "All"
+                    ? "any category"
+                    : `the ${activeCategory} category`}
+                  .
+                </p>
+                {activeCategory !== "All" && (
+                  <button
+                    onClick={() => setActiveCategory("All")}
+                    className="mt-4 px-4 py-2 text-blue-600 hover:text-blue-800"
+                  >
+                    View all posts
+                  </button>
+                )}
+              </div>
+            ) : (
+              <>
+                {visiblePosts.map((post, index) => {
+                  // Ensure post has required fields with fallbacks
+                  // Try multiple possible field names
+                  const postMessage = post.message || post.postText || post.content || post.text || '';
+                  const postImage = post.image || post.postImage || post.imageUrl || post.photo || '';
+                  const postTitle = post.title || post.heading || 'Untitled';
+
+                  // Debug: Log first post to see what data we have
+                  if (index === 0) {
+
+                  }
+
+                  const displayText = showTranslates[post._id]
+                    ? translatedTexts[post._id] || "Translation loading..."
+                    : postMessage;
+
+                  const mobileMaxLength = 100;
+                  const desktopMaxLength = 180;
+
+                  const needsMobileTruncation = needsTruncation(displayText, mobileMaxLength);
+                  const needsDesktopTruncation = needsTruncation(displayText, desktopMaxLength);
+
+                  return (
+                    <div
+                      key={post._id}
+                      ref={
+                        index === visiblePosts.length - 1
+                          ? lastPostElementRef
+                          : null
+                      }
+                      className="card bg-gray-50 shadow-sm border-b-4 border-b-blue-200 border-t-2 rounded-md"
                     >
-                      View all posts
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <>
-                  {visiblePosts.map((post, index) => {
-                    // Ensure post has required fields with fallbacks
-                    // Try multiple possible field names
-                    const postMessage = post.message || post.postText || post.content || post.text || '';
-                    const postImage = post.image || post.postImage || post.imageUrl || post.photo || '';
-                    const postTitle = post.title || post.heading || 'Untitled';
-                    
-                    // Debug: Log first post to see what data we have
-                    if (index === 0) {
-                      console.log('Frontend post data:', {
-                        _id: post._id,
-                        title: postTitle,
-                        message: postMessage,
-                        image: postImage,
-                        allKeys: Object.keys(post)
-                      });
-                    }
-                    
-                    const displayText = showTranslates[post._id] 
-                      ? translatedTexts[post._id] || "Translation loading..."
-                      : postMessage;
-                    
-                    const mobileMaxLength = 100;
-                    const desktopMaxLength = 180;
-                    
-                    const needsMobileTruncation = needsTruncation(displayText, mobileMaxLength);
-                    const needsDesktopTruncation = needsTruncation(displayText, desktopMaxLength);
-                    
-                    return (
-                      <div
-                        key={post._id}
-                        ref={
-                          index === visiblePosts.length - 1
-                            ? lastPostElementRef
-                            : null
-                        }
-                        className="card bg-gray-50 shadow-sm border-b-4 border-b-blue-200 border-t-2 rounded-md"
-                      >
-                        <div className="card-body p-4">
-                          <h2 className="card-title text-xl lg:text-3xl">
-                            {postTitle}
-                          </h2>
+                      <div className="card-body p-4">
+                        <h2 className="card-title text-xl lg:text-3xl">
+                          {postTitle}
+                        </h2>
 
-                          <div className="text-sm lg:text-lg whitespace-pre-wrap">
-                            {displayText ? (
-                              expandedPosts[post._id] ? (
-                                <div className="space-y-3">
-                                  <Linkify
-                                    componentDecorator={(
-                                      decoratedHref,
-                                      decoratedText,
-                                      key
-                                    ) => (
-                                      <a
-                                        key={key}
-                                        href={decoratedHref}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-blue-600 hover:underline"
-                                      >
-                                        {decoratedText}
-                                      </a>
-                                    )}
-                                  >
-                                    {displayText}
-                                  </Linkify>
-                                </div>
-                              ) : (
-                                <>
-                                  <span className="block sm:hidden">
-                                    <div className="space-y-3">
-                                      <Linkify
-                                        componentDecorator={(
-                                          decoratedHref,
-                                          decoratedText,
-                                          key
-                                        ) => (
-                                          <a
-                                            key={key}
-                                            href={decoratedHref}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-blue-600 hover:underline"
-                                          >
-                                            {decoratedText}
-                                          </a>
-                                        )}
-                                      >
-                                        {getTruncatedText(displayText, mobileMaxLength)}
-                                      </Linkify>
-                                    </div>
-                                  </span>
-                                  <span className="hidden sm:block">
-                                    <div className="space-y-3">
-                                      <Linkify
-                                        componentDecorator={(
-                                          decoratedHref,
-                                          decoratedText,
-                                          key
-                                        ) => (
-                                          <a
-                                            key={key}
-                                            href={decoratedHref}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-blue-600 hover:underline"
-                                          >
-                                            {decoratedText}
-                                          </a>
-                                        )}
-                                      >
-                                        {getTruncatedText(displayText, desktopMaxLength)}
-                                      </Linkify>
-                                    </div>
-                                  </span>
-                                </>
-                              )
+                        <div className="text-sm lg:text-lg whitespace-pre-wrap">
+                          {displayText ? (
+                            expandedPosts[post._id] ? (
+                              <div className="space-y-3">
+                                <Linkify
+                                  componentDecorator={(
+                                    decoratedHref,
+                                    decoratedText,
+                                    key
+                                  ) => (
+                                    <a
+                                      key={key}
+                                      href={decoratedHref}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-blue-600 hover:underline"
+                                    >
+                                      {decoratedText}
+                                    </a>
+                                  )}
+                                >
+                                  {displayText}
+                                </Linkify>
+                              </div>
                             ) : (
-                              <p className="text-gray-500 italic">No content available</p>
-                            )}
-                          </div>
-
-                          <Link
-                            to={`/post-details/${post._id}`}
-                              className="text-blue-600 hover:text-blue-800 font-medium text-sm mt-2 transition-colors"
-                            >
-                              Read More
-                            </Link>
-
-                          <button
-                            onClick={() =>
-                              handleTranslate(post._id, postMessage)
-                            }
-                            className="flex items-center gap-2 text-sm text-blue-500 hover:text-blue-700 transition-colors mt-3"
-                            disabled={tLoadings[post._id]}
-                          >
-                            {tLoadings[post._id] ? (
-                              <span className="loading loading-spinner loading-xs"></span>
-                            ) : (
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-4 w-4"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"
-                                />
-                              </svg>
-                            )}
-                            {showTranslates[post._id]
-                              ? "Show Original"
-                              : "Translate"}
-                          </button>
+                              <>
+                                <span className="block sm:hidden">
+                                  <div className="space-y-3">
+                                    <Linkify
+                                      componentDecorator={(
+                                        decoratedHref,
+                                        decoratedText,
+                                        key
+                                      ) => (
+                                        <a
+                                          key={key}
+                                          href={decoratedHref}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="text-blue-600 hover:underline"
+                                        >
+                                          {decoratedText}
+                                        </a>
+                                      )}
+                                    >
+                                      {getTruncatedText(displayText, mobileMaxLength)}
+                                    </Linkify>
+                                  </div>
+                                </span>
+                                <span className="hidden sm:block">
+                                  <div className="space-y-3">
+                                    <Linkify
+                                      componentDecorator={(
+                                        decoratedHref,
+                                        decoratedText,
+                                        key
+                                      ) => (
+                                        <a
+                                          key={key}
+                                          href={decoratedHref}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="text-blue-600 hover:underline"
+                                        >
+                                          {decoratedText}
+                                        </a>
+                                      )}
+                                    >
+                                      {getTruncatedText(displayText, desktopMaxLength)}
+                                    </Linkify>
+                                  </div>
+                                </span>
+                              </>
+                            )
+                          ) : (
+                            <p className="text-gray-500 italic">No content available</p>
+                          )}
                         </div>
-                        {postImage && (
-                          <figure className="w-full">
-                            <img
-                              className="h-[200px] lg:h-[300px] w-full object-cover"
-                              src={postImage}
-                              alt={postTitle}
-                              onError={(e) => {
-                                // Hide image if it fails to load
-                                e.target.style.display = 'none';
-                              }}
-                            />
-                          </figure>
-                        )}
-                        <div className="p-5 flex justify-between items-center">
-                          <div className="flex items-center gap-1">
-                            {user && post.likedBy?.includes(user.id) ? (
-                              likingPosts[post._id] ? (
-                                <span className="loading loading-spinner loading-md mr-2"></span>
-                              ) : (
-                                <img
-                                  onClick={() => handleUnlike(post._id)}
-                                  className="w-8 lg:w-10 mr-2 cursor-pointer"
-                                  src={heartfill}
-                                  alt=""
-                                />
-                              )
-                            ) : likingPosts[post._id] ? (
+
+                        <Link
+                          to={`/post-details/${post._id}`}
+                          className="text-blue-600 hover:text-blue-800 font-medium text-sm mt-2 transition-colors"
+                        >
+                          Read More
+                        </Link>
+
+                        <button
+                          onClick={() =>
+                            handleTranslate(post._id, postMessage)
+                          }
+                          className="flex items-center gap-2 text-sm text-blue-500 hover:text-blue-700 transition-colors mt-3"
+                          disabled={tLoadings[post._id]}
+                        >
+                          {tLoadings[post._id] ? (
+                            <span className="loading loading-spinner loading-xs"></span>
+                          ) : (
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-4 w-4"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"
+                              />
+                            </svg>
+                          )}
+                          {showTranslates[post._id]
+                            ? "Show Original"
+                            : "Translate"}
+                        </button>
+                      </div>
+                      {postImage && (
+                        <figure className="w-full">
+                          <img
+                            className="h-[200px] lg:h-[300px] w-full object-cover"
+                            src={postImage}
+                            alt={postTitle}
+                            onError={(e) => {
+                              // Hide image if it fails to load
+                              e.target.style.display = 'none';
+                            }}
+                          />
+                        </figure>
+                      )}
+                      <div className="p-5 flex justify-between items-center">
+                        <div className="flex items-center gap-1">
+                          {user && post.likedBy?.includes(user.id) ? (
+                            likingPosts[post._id] ? (
                               <span className="loading loading-spinner loading-md mr-2"></span>
                             ) : (
-                              <h1
-                                onClick={() => handlePostLike(post._id)}
-                                className="cursor-pointer text-[32px] mr-2"
-                              >
-                                <FaRegHeart />
-                              </h1>
-                            )}
+                              <img
+                                onClick={() => handleUnlike(post._id)}
+                                className="w-8 lg:w-10 mr-2 cursor-pointer"
+                                src={heartfill}
+                                alt=""
+                              />
+                            )
+                          ) : likingPosts[post._id] ? (
+                            <span className="loading loading-spinner loading-md mr-2"></span>
+                          ) : (
+                            <h1
+                              onClick={() => handlePostLike(post._id)}
+                              className="cursor-pointer text-[32px] mr-2"
+                            >
+                              <FaRegHeart />
+                            </h1>
+                          )}
 
-                            <p className=" text-sm lg:text-lg font-medium">
-                              {post.likes} Likes
-                            </p>
-                          </div>
-                          <div
-                            onClick={()=>handleShare(post._id)}
-                            className="flex items-center gap-1 cursor-pointer"
-                          >
-                            <img className=" w-7" src={send} alt="" />
-                            <p className=" text-sm lg:text-lg font-medium">
-                              Share
-                            </p>
-                          </div>
+                          <p className=" text-sm lg:text-lg font-medium">
+                            {post.likes} Likes
+                          </p>
+                        </div>
+                        <div
+                          onClick={() => handleShare(post._id)}
+                          className="flex items-center gap-1 cursor-pointer"
+                        >
+                          <img className=" w-7" src={send} alt="" />
+                          <p className=" text-sm lg:text-lg font-medium">
+                            Share
+                          </p>
                         </div>
                       </div>
-                    );
-                  })}
-
-                  {loading && (
-                    <div className="flex justify-center p-4">
-                      <span className="loading loading-spinner loading-lg"></span>
                     </div>
-                  )}
+                  );
+                })}
 
-                  {!hasMore && visiblePosts.length > 0 && (
-                    <p className="text-center text-gray-500 py-4">
-                      No more posts to load
-                    </p>
-                  )}
-                </>
-              )}
+                {loading && (
+                  <div className="flex justify-center p-4">
+                    <span className="loading loading-spinner loading-lg"></span>
+                  </div>
+                )}
+
+                {!hasMore && visiblePosts.length > 0 && (
+                  <p className="text-center text-gray-500 py-4">
+                    No more posts to load
+                  </p>
+                )}
+              </>
+            )}
           </div>
         </div>
         <div className="hidden lg:block">

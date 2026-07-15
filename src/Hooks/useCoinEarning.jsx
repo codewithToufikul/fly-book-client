@@ -26,15 +26,8 @@ const useCoinEarning = () => {
   // Add coins to wallet
   const addCoins = useCallback(async (minutes) => {
     if (!tokenRef.current || !user?.id || minutes <= 0) {
-      console.log("❌ Cannot add coins:", {
-        hasToken: !!tokenRef.current,
-        hasUserId: !!user?.id,
-        minutes
-      });
       return;
     }
-
-    console.log(`💰 Adding points: ${minutes} minute(s) = ${minutes * 1.6} points`);
 
     try {
       const response = await axiosPublic.post(
@@ -45,8 +38,6 @@ const useCoinEarning = () => {
         }
       );
 
-      console.log("✅ Coin add response:", response.data);
-
       if (response.data?.success) {
         // Invalidate query cache to force refetch
         queryClient.invalidateQueries(["userProfile"]);
@@ -55,16 +46,8 @@ const useCoinEarning = () => {
         refetch();
 
       } else {
-        console.error("❌ Coin add failed:", response.data);
       }
     } catch (error) {
-      console.error("❌ Error adding coins:", error);
-      console.error("Error details:", {
-        message: error.message,
-        response: error.response?.data,
-        status: error.response?.status,
-      });
-      // Show error toast for debugging
       if (import.meta.env.DEV) {
         toast.error(`Failed to add coins: ${error.response?.data?.error || error.message}`);
       }
@@ -130,8 +113,6 @@ const useCoinEarning = () => {
       clearInterval(intervalRef.current);
     }
 
-    console.log("✅ Starting coin earning system with accumulator");
-
     // We will check every 1 second
     intervalRef.current = setInterval(() => {
       // 1. Basic checks
@@ -150,12 +131,10 @@ const useCoinEarning = () => {
 
       // Log for debugging (less frequent)
       if (accumulatedSecondsRef.current % 10 === 0) {
-        console.log(`⏱️ Accumulated active time: ${accumulatedSecondsRef.current}s`);
       }
 
       // 3. Check if we reached a minute (60s)
       if (accumulatedSecondsRef.current >= 60) {
-        console.log("💰 Earned 1 minute credit! Adding coins...");
         addCoins(1); // Add 1 minute worth of coins
 
         // Update total locally for UI
@@ -196,15 +175,9 @@ const useCoinEarning = () => {
 
   // Initialize earning system
   useEffect(() => {
-    console.log("🔄 Earning system effect:", {
-      hasUserId: !!user?.id,
-      isActive,
-      hidden: document.hidden
-    });
 
     if (!user?.id) {
       // Clean up if user logs out
-      console.log("🧹 Cleaning up earning system: No user");
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
@@ -217,10 +190,7 @@ const useCoinEarning = () => {
 
     // Start earning when user is logged in and page is visible
     if (isActive && !document.hidden) {
-      console.log("🚀 Starting earning system");
       startEarning();
-    } else {
-      console.log("⏸️ Earning system paused:", { isActive, hidden: document.hidden });
     }
 
     return () => {
@@ -236,7 +206,6 @@ const useCoinEarning = () => {
     if (!socket || !user?.id) return;
 
     const handleWalletUpdate = (data) => {
-      console.log("💰 Wallet updated via socket in useCoinEarning:", data);
       // Invalidate query cache
       queryClient.invalidateQueries(["userProfile"]);
       // Update user data when wallet is updated
@@ -254,18 +223,9 @@ const useCoinEarning = () => {
   useEffect(() => {
     if (import.meta.env.DEV) {
       window.testCoinEarning = () => {
-        console.log("🧪 Manual test: Adding 1 minute of coins");
         addCoins(1);
       };
       window.testCoinEarningStatus = () => {
-        console.log("🧪 Coin Earning Status:", {
-          isActive,
-          totalMinutes,
-          hasUser: !!user?.id,
-          hasToken: !!tokenRef.current,
-          pageHidden: document.hidden,
-          accumulatedSeconds: accumulatedSecondsRef.current,
-        });
       };
     }
   }, [isActive, totalMinutes, user?.id, addCoins]);

@@ -32,7 +32,6 @@ const AddProduct = () => {
       const namesOnly = res.data.categories.map(cat => cat.name);
       setCategories(namesOnly);
     } catch (error) {
-      console.log(error);
       toast.error("Failed to fetch categories");
     } finally {
       setLoading(false);

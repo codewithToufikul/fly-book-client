@@ -7,14 +7,17 @@ const getSocketUrl = () => {
   if (import.meta.env.VITE_SOCKET_SERVER_URL) {
     return import.meta.env.VITE_SOCKET_SERVER_URL;
   }
-  
+
   // Production: use API server
-  if (window.location.hostname === "flybook.com.bd" || window.location.hostname.includes("flybook")) {
-    return "https://fly-book-server-lzu4.onrender.com";
+  if (
+    window.location.hostname === "flybook.com.bd" ||
+    window.location.hostname.includes("flybook")
+  ) {
+    return "https://api.flybook.com.bd";
   }
-  
+
   // Development: use localhost or API server
-  return import.meta.env.VITE_SOCKET_URL || "https://fly-book-server-lzu4.onrender.com";
+  return import.meta.env.VITE_SOCKET_URL || "https://api.flybook.com.bd";
 };
 
 // Socket configuration with better error handling
@@ -51,4 +54,3 @@ export const createSocket = () => {
 };
 
 export default createSocket;
-

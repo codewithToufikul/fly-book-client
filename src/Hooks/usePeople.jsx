@@ -10,7 +10,7 @@ const usePeople = () => {
       if (!token) {
         return [];
       }
-      const res = await axios.get("https://fly-book-server-lzu4.onrender.com/peoples", {
+      const res = await axios.get("https://api.flybook.com.bd/peoples", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -23,7 +23,7 @@ const usePeople = () => {
     },
     retry: 1, // Reduced retry from 2 to 1 for faster failure
     staleTime: 0, // Always fetch fresh data
-    cacheTime: 5 * 60 * 1000, 
+    cacheTime: 5 * 60 * 1000,
     refetchOnWindowFocus: true, // Refetch when window is focused
   });
 

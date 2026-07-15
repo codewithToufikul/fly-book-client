@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Fly-Book Logo](https://via.placeholder.com/200x200?text=Fly-Book)
+![Fly-Book Logo](https://i.ibb.co.com/VjWkST4/logo.png)
 
 **A comprehensive full-stack platform combining Social Networking, E-Learning, E-Commerce, Job Marketplace, and Community Management**
 
@@ -432,7 +432,7 @@ fly-book-client/
 
 ### Backend Server
 
-- Base URL: `https://fly-book-server-lzu4.onrender.com`
+- Base URL: `https://api.flybook.com.bd`
 - RESTful API architecture
 - Socket.io for real-time features
 

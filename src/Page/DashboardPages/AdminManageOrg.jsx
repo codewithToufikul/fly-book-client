@@ -10,7 +10,7 @@ const AdminManageOrg = () => {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['organizations'],
     queryFn: async () => {
-      const response = await fetch('https://fly-book-server-lzu4.onrender.com/api/v1/organizations');
+      const response = await fetch('https://api.flybook.com.bd/api/v1/organizations');
       const data = await response.json();
       return data;
     },
@@ -31,7 +31,7 @@ const AdminManageOrg = () => {
 
     try {
       const response = await fetch(
-        `https://fly-book-server-lzu4.onrender.com/api/v1/organizations/${orgIdToUpdate}/approve`,
+        `https://api.flybook.com.bd/api/v1/organizations/${orgIdToUpdate}/approve`,
         {
           method: "PATCH",
           headers: {
@@ -49,8 +49,6 @@ const AdminManageOrg = () => {
       if (!response.ok) {
         throw new Error(data.message || "Failed to update organization status.");
       }
-
-      console.log("Organization approved successfully:", data);
       // Handle success (e.g., update UI, show notification, etc.)
       setIsModalOpen(false); // Close modal on success
     } catch (error) {

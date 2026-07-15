@@ -12,9 +12,8 @@ function ManageChannel() {
 
   const fetchChannels = async () => {
     try {
-      const response = await fetch('https://fly-book-server-lzu4.onrender.com/api/channels/admin');
+      const response = await fetch('https://api.flybook.com.bd/api/channels/admin');
       const data = await response.json();
-      console.log(data)
       setChannels(data);
       setLoading(false);
     } catch (error) {
@@ -25,7 +24,7 @@ function ManageChannel() {
 
   const updateChannelStatus = async (channelId, newStatus) => {
     try {
-      const response = await fetch(`https://fly-book-server-lzu4.onrender.com/api/channels/${channelId}/status`, {
+      const response = await fetch(`https://api.flybook.com.bd/api/channels/${channelId}/status`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
