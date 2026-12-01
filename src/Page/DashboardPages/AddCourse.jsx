@@ -18,6 +18,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { uploadToS3 } from "../../utils/s3Upload";
 
 function AddCourse() {
   const [formData, setFormData] = useState({
@@ -110,29 +111,11 @@ function AddCourse() {
     setFormData({ ...formData, videos: updatedVideos });
 
     try {
-      const vData = new FormData();
-      vData.append("file", video.videoFile);
-      vData.append("upload_preset", "flybook");
-
-      // Simulate progress for demonstration
-      const progressInterval = setInterval(() => {
+      const result = await uploadToS3(video.videoFile, "videos", (progress) => {
         const currentVideos = [...formData.videos];
-        if (currentVideos[index].uploadProgress < 90) {
-          currentVideos[index].uploadProgress += 10;
-          setFormData((prev) => ({ ...prev, videos: currentVideos }));
-        }
-      }, 200);
-
-      const res = await fetch(
-        `https://api.cloudinary.com/v1_1/${import.meta.env.VITE_CLOUDINARY_CLOUD_NAME}/video/upload`,
-        {
-          method: "POST",
-          body: vData,
-        }
-      );
-
-      clearInterval(progressInterval);
-      const result = await res.json();
+        currentVideos[index].uploadProgress = progress;
+        setFormData((prev) => ({ ...prev, videos: currentVideos }));
+      });
 
       const finalVideos = [...formData.videos];
       finalVideos[index].uploadStatus = "success";
@@ -141,7 +124,7 @@ function AddCourse() {
 
       return {
         ...video,
-        videoUrl: result.secure_url,
+        videoUrl: result.url,
         uploadStatus: "success",
       };
     } catch (error) {
@@ -159,19 +142,8 @@ function AddCourse() {
     try {
       // Upload thumbnail
       if (formData.thumbnail) {
-        const thumbData = new FormData();
-        thumbData.append("file", formData.thumbnail);
-        thumbData.append("upload_preset", "flybook");
-
-        const res = await fetch(
-          `https://api.cloudinary.com/v1_1/${import.meta.env.VITE_CLOUDINARY_CLOUD_NAME}/image/upload`,
-          {
-            method: "POST",
-            body: thumbData,
-          }
-        );
-        const result = await res.json();
-        dataToSubmit.thumbnail = result.secure_url;
+        const result = await uploadToS3(formData.thumbnail, "images");
+        dataToSubmit.thumbnail = result.url;
       }
       // Upload videos with progress
       const updatedVideos = await Promise.all(

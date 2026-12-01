@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import useUser from "../../../../Hooks/useUser";
 import usePublicAxios from "../../../../Hooks/usePublicAxios";
 import toast from "react-hot-toast";
+import { uploadToS3 } from "../../../../utils/s3Upload";
 
 const AddProduct = () => {
   const { user, loading: userLoading } = useUser();
@@ -178,21 +179,9 @@ const AddProduct = () => {
         },
       });
 
-      // Upload images to ImgBB with progress tracking
+      // Upload images to S3 with progress tracking
       const uploadPromises = formData.images.map(async (image, index) => {
-        const imgData = new FormData();
-        imgData.append("image", image);
-
-        const res = await fetch(
-          `https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_IMAGE_HOSTING_KEY
-          }`,
-          {
-            method: "POST",
-            body: imgData,
-          }
-        );
-
-        const data = await res.json();
+        const result = await uploadToS3(image, "images");
 
         // Update progress for each uploaded image
         const progress = Math.round(
@@ -200,11 +189,7 @@ const AddProduct = () => {
         );
         setUploadProgress(progress);
 
-        if (!data.success) {
-          throw new Error(`Failed to upload ${image.name}`);
-        }
-
-        return data.data.url;
+        return result.url;
       });
 
       const uploadedImageUrls = await Promise.all(uploadPromises);

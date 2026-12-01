@@ -8,6 +8,7 @@ import dayjs from 'dayjs';
 import Navbar from '../../Components/Navbar/Navbar';
 import DownNav from '../../Components/DownNav/DownNav';
 import toast from 'react-hot-toast';
+import { uploadToS3 } from '../../utils/s3Upload';
 
 export default function AddActivities() {
     const { orgId } = useParams();
@@ -52,19 +53,8 @@ export default function AddActivities() {
         try {
             let imageUrl = null;
             if (activityData.image) {
-                const formData = new FormData();
-                formData.append('image', activityData.image);
-
-                const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMG_BB_API_KEY}`, {
-                    method: 'POST',
-                    body: formData
-                });
-                const data = await response.json();
-
-                if (!data.success) {
-                    throw new Error('Failed to upload image');
-                }
-                imageUrl = data.data.url;
+                const result = await uploadToS3(activityData.image, 'images');
+                imageUrl = result.url;
             }
 
             const activityPayload = {

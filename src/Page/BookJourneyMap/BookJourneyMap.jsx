@@ -105,9 +105,8 @@ const BookJourneyMap = () => {
                   <button
                     key={book._id}
                     onClick={() => handleBookChange(book._id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-primary/5 transition-colors border-b border-base-200 last:border-0 ${
-                      selectedBookId === book._id ? "bg-primary/10" : ""
-                    }`}
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-primary/5 transition-colors border-b border-base-200 last:border-0 ${selectedBookId === book._id ? "bg-primary/10" : ""
+                      }`}
                   >
                     <img
                       src={book.imageUrl}

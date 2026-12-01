@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { MdPersonPinCircle } from "react-icons/md";
 import imageCompression from "browser-image-compression";
 import { useSocket } from "../../contexts/SocketContext";
+import { uploadToS3 } from "../../utils/s3Upload";
 
 const DownNav = () => {
   const { user } = useUser();
@@ -153,29 +154,12 @@ const DownNav = () => {
     let uploadedImageUrl = "";
     let uploadedPdfUrl = "";
 
-    // Upload the image to ImgBB if provided (optional)
+    // Upload the image to S3 if provided (optional)
     if (image) {
-      const formData = new FormData();
-      formData.append("image", image);
-
       try {
-        const response = await fetch(
-          `https://api.imgbb.com/1/upload?key=${IMG_BB_API_KEY}`,
-          {
-            method: "POST",
-            body: formData,
-          }
-        );
-
-        const result = await response.json();
-        if (result.success) {
-          uploadedImageUrl = result.data.url;
-          toast.success("Image uploaded successfully");
-        } else {
-          toast.error("Image upload failed");
-          setPostLoading(false);
-          return;
-        }
+        const result = await uploadToS3(image, "images");
+        uploadedImageUrl = result.url;
+        toast.success("Image uploaded successfully");
       } catch (error) {
         console.error("Error uploading image:", error);
         toast.error("Image upload failed");
@@ -184,30 +168,12 @@ const DownNav = () => {
       }
     }
 
-    // Upload PDF to Cloudinary if provided (optional)
+    // Upload PDF to S3 if provided (optional)
     if (pdf) {
-      const formData = new FormData();
-      formData.append("file", pdf);
-      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-
       try {
-        const response = await fetch(
-          `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`,
-          {
-            method: "POST",
-            body: formData,
-          }
-        );
-
-        const result = await response.json();
-        if (result.secure_url) {
-          uploadedPdfUrl = result.secure_url;
-          toast.success("PDF uploaded successfully");
-        } else {
-          toast.error("PDF upload failed");
-          setPostLoading(false);
-          return;
-        }
+        const result = await uploadToS3(pdf, "pdfs");
+        uploadedPdfUrl = result.url;
+        toast.success("PDF uploaded successfully");
       } catch (error) {
         console.error("Error uploading PDF:", error);
         toast.error("PDF upload failed");

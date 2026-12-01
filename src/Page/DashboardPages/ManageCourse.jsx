@@ -15,7 +15,7 @@ import {
   Eye,
   Settings
 } from 'lucide-react';
-
+import { uploadToS3 } from "../../utils/s3Upload";
 function ManageCourse() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -125,31 +125,16 @@ function ManageCourse() {
   const handleFileUpload = async (file) => {
     setUploadingFile(true);
 
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('upload_preset', 'flybook'); // this must match the unsigned preset name in Cloudinary
-
     try {
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${import.meta.env.VITE_CLOUDINARY_CLOUD_NAME}/video/upload`, {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        setVideoForm(prev => ({
-          ...prev,
-          videoUrl: data.secure_url,
-          videoType: 'cloudinary',
-        }));
-      } else {
-        const error = await res.json();
-        console.error('Cloudinary error:', error);
-        alert('Failed to upload video: ' + error.error.message);
-      }
+      const result = await uploadToS3(file, "videos");
+      setVideoForm(prev => ({
+        ...prev,
+        videoUrl: result.url,
+        videoType: 'cloudinary',
+      }));
     } catch (error) {
       console.error('Error uploading video:', error);
-      alert('Error uploading video');
+      alert('Error uploading video: ' + (error.message || error));
     } finally {
       setUploadingFile(false);
     }

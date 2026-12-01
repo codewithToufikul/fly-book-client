@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { FaPlus, FaImage, FaVideo, FaTimes } from "react-icons/fa";
 import usePublicAxios from "../../Hooks/usePublicAxios";
 import toast from "react-hot-toast";
+import { uploadToS3 } from "../../utils/s3Upload";
 import Swal from "sweetalert2";
 
 const MyOrganizationDetails = () => {
@@ -41,22 +42,9 @@ const MyOrganizationDetails = () => {
 
   const handleMediaUpload = async (file, type) => {
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("upload_preset", "flybook");
-
-      const response = await fetch(
-        `https://api.cloudinary.com/v1_1/${
-          import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
-        }/${type}/upload`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      const data = await response.json();
-      return data.secure_url;
+      const folder = type === "image" ? "images" : "videos";
+      const result = await uploadToS3(file, folder);
+      return result.url;
     } catch (error) {
       toast.error(`Failed to upload ${type}`);
       return null;

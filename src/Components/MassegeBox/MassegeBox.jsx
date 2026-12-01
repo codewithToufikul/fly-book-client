@@ -10,6 +10,7 @@ import { useSocket } from "../../contexts/SocketContext";
 import { Link, useParams } from "react-router";
 import imageCompression from "browser-image-compression";
 import axios from "axios";
+import { uploadToS3 } from "../../utils/s3Upload";
 import { TbPhotoShare, TbFileUpload } from "react-icons/tb";
 import DownNav from "../DownNav/DownNav";
 import { useQuery } from "@tanstack/react-query";
@@ -155,14 +156,9 @@ const MassegeBox = () => {
         maxWidthOrHeight: 500,
         useWebWorker: true,
       });
-      const formData = new FormData();
-      formData.append("image", compressedFile);
-      const res = await axios.post(
-        `https://api.imgbb.com/1/upload?key=${IMG_BB_API_KEY}`,
-        formData
-      );
+      const result = await uploadToS3(compressedFile, "images");
       setIsUploading(false);
-      return res.data.data.url;
+      return result.url;
     } catch (error) {
       console.error("Image upload failed:", error);
       toast.error("Image upload failed.");
@@ -175,16 +171,9 @@ const MassegeBox = () => {
   const handlePdfUpload = async (file) => {
     setIsUploading(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("upload_preset", UPLOAD_PRESET);
-
-      const response = await axios.post(
-        `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/upload`,
-        formData
-      );
+      const result = await uploadToS3(file, "pdfs");
       setIsUploading(false);
-      return response.data.secure_url;
+      return result.url;
     } catch (error) {
       console.error("PDF upload failed:", error);
       toast.error("PDF upload failed.");

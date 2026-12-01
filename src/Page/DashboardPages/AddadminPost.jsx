@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import toast from "react-hot-toast";
 import usePublicAxios from "../../Hooks/usePublicAxios";
+import { uploadToS3 } from "../../utils/s3Upload";
 import imageCompression from "browser-image-compression";
 import useCategories from "../../Hooks/useCategories";
 const AddadminPost = () => {
@@ -46,21 +47,9 @@ const AddadminPost = () => {
   };
 
   const uploadImageToImgBB = async (imageFile) => {
-    const formData = new FormData();
-    formData.append("image", imageFile);
-
     try {
-      const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMG_BB_API_KEY}`, {
-        method: "POST",
-        body: formData,
-      });
-      const result = await response.json();
-
-      if (result.success) {
-        return result.data.url;
-      } else {
-        throw new Error(result.error.message);
-      }
+      const result = await uploadToS3(imageFile, "images");
+      return result.url;
     } catch (error) {
       console.error("Image upload failed:", error);
       return null;
@@ -117,12 +106,12 @@ const AddadminPost = () => {
   }
 
   return (
-    <div className="flex flex-col h-screen items-center justify-center">
+    <div className="min-h-screen py-10 flex flex-col items-center justify-start bg-gray-50 overflow-y-auto w-full">
       <h1 className="text-xl lg:text-3xl font-semibold text-center mt-5">
         Add Post
       </h1>
-      <section className="">
-        <div className="mx-auto lg:min-w-[800px] px-4  sm:px-6 lg:px-8">
+      <section className="w-full max-w-4xl mt-8">
+        <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <div className="">
             <div className="rounded-lg bg-gray-100p-8 shadow-lg lg:col-span-3 lg:p-12">
               <form onSubmit={handleSubmit} className="space-y-4">

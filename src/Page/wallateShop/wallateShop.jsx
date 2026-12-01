@@ -62,6 +62,25 @@ const WallateShop = () => {
     const [loading, setLoading] = useState(true);
     const [detectingLocation, setDetectingLocation] = useState(false);
     const [activeShop, setActiveShop] = useState(null);
+    const [shopPosts, setShopPosts] = useState([]);
+    const [fetchingPosts, setFetchingPosts] = useState(false);
+
+    useEffect(() => {
+        if (activeShop) {
+            setFetchingPosts(true);
+            axiosPublic.get(`/api/shops/${activeShop._id}/posts`)
+                .then(res => {
+                    if (res.data.success) {
+                        setShopPosts(res.data.data);
+                    }
+                })
+                .catch(err => console.error("Error fetching shop posts:", err))
+                .finally(() => setFetchingPosts(false));
+        } else {
+            setShopPosts([]);
+        }
+    }, [activeShop]);
+
     const [userLocation, setUserLocation] = useState(null);
     const [mapCenter, setMapCenter] = useState(defaultCenter);
 
@@ -787,7 +806,7 @@ const WallateShop = () => {
                                             <div className="p-3 max-w-[200px]">
                                                 <img src={activeShop.shopImage} alt={activeShop.shopName} className="w-full h-24 object-cover rounded-lg mb-2" />
                                                 <h3 className="font-bold text-gray-900 text-sm mb-1">{activeShop.shopName}</h3>
-                                                <p className="text-xs text-indigo-600 font-bold mb-2">{activeShop.paymentPercentage}% Cash Benefit</p>
+                                                <p className="text-xs text-indigo-600 font-bold mb-2">Up to {activeShop.paymentPercentage}% OFF</p>
                                                 <button
                                                     onClick={() => getDirections(activeShop)}
                                                     className="w-full py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-2 hover:bg-indigo-700 transition-colors"
@@ -834,8 +853,8 @@ const WallateShop = () => {
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
 
                                         <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-md shadow-xl px-3 sm:px-4 py-2 rounded-xl sm:rounded-2xl flex flex-col items-center border border-white/50">
-                                            <span className="text-lg sm:text-xl font-black text-indigo-600 leading-none">{shop.paymentPercentage}%</span>
-                                            <span className="text-[8px] sm:text-[9px] font-black tracking-widest text-indigo-400 uppercase">Cashback</span>
+                                            <span className="text-[10px] sm:text-xs font-bold text-indigo-400 leading-none">Up to</span>
+                                            <span className="text-base sm:text-lg font-black text-indigo-600 leading-none">{shop.paymentPercentage}% OFF</span>
                                         </div>
 
                                         {userLocation && (
@@ -897,6 +916,118 @@ const WallateShop = () => {
                             ))}
                         </div>
                     )}
+                </div>
+            )}
+
+            {/* Shop Details & Posts Modal */}
+            {activeShop && (
+                <div className="fixed inset-0 z-[1000] flex items-center justify-end bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white h-full w-full max-w-md shadow-2xl relative flex flex-col animate-in slide-in-from-right duration-300">
+                        {/* Header Image banner */}
+                        <div className="relative h-60 w-full overflow-hidden flex-shrink-0 bg-gray-100">
+                            <img src={activeShop.shopImage} alt={activeShop.shopName} className="w-full h-full object-cover" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+                            
+                            <button
+                                onClick={() => setActiveShop(null)}
+                                className="absolute top-4 right-4 p-2 bg-black/40 hover:bg-black/60 rounded-full text-white transition-colors active:scale-95"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+
+                            <div className="absolute bottom-4 left-6 right-6 text-white">
+                                <span className="px-2.5 py-1 bg-indigo-600 rounded-md text-xs font-bold uppercase tracking-wider mb-2 inline-block">
+                                    {activeShop.shopCategory || 'Partner Shop'}
+                                </span>
+                                <h3 className="text-2xl font-black">{activeShop.shopName}</h3>
+                                <p className="text-sm font-semibold text-indigo-300 mt-1">Up to {activeShop.paymentPercentage}% OFF</p>
+                            </div>
+                        </div>
+
+                        {/* Modal Body scroll area */}
+                        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                            {/* Shop Metadata */}
+                            <div className="bg-gray-50 rounded-2xl p-4 space-y-3.5 border border-gray-100">
+                                <div className="flex items-center gap-3 text-sm text-gray-700">
+                                    <User className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+                                    <span className="font-semibold">Owner:</span>
+                                    <span className="font-medium text-gray-600">{activeShop.shopOwnerName || 'N/A'}</span>
+                                </div>
+                                <div className="flex items-center gap-3 text-sm text-gray-700">
+                                    <Phone className="w-4 h-4 text-green-600 flex-shrink-0" />
+                                    <span className="font-semibold">Contact:</span>
+                                    <span className="font-medium text-gray-600">{activeShop.contactNumber || 'N/A'}</span>
+                                </div>
+                                {activeShop.locationDetails && (
+                                    <div className="flex items-center gap-3 text-sm text-gray-700">
+                                        <MapPin className="w-4 h-4 text-red-500 flex-shrink-0" />
+                                        <span className="font-semibold">Location:</span>
+                                        <span className="font-medium text-gray-600">
+                                            {activeShop.locationDetails.area || activeShop.locationDetails.thana}, {activeShop.locationDetails.district}
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Navigation trigger button */}
+                            <button
+                                onClick={() => {
+                                    getDirections(activeShop);
+                                    setActiveShop(null);
+                                }}
+                                className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-bold text-sm uppercase tracking-wide hover:from-indigo-700 hover:to-purple-700 transition-all flex items-center justify-center gap-2 active:scale-95 shadow-md"
+                            >
+                                <Route className="w-4 h-4" /> Get Directions
+                            </button>
+
+                            {/* Shop Updates & Posts Timeline */}
+                            <div>
+                                <h4 className="font-black text-gray-900 text-lg mb-4 flex items-center gap-2">
+                                    <TrendingUp className="w-5 h-5 text-indigo-600" />
+                                    <span>Shop Updates & Offers</span>
+                                </h4>
+
+                                {fetchingPosts ? (
+                                    <div className="flex justify-center py-8">
+                                        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+                                    </div>
+                                ) : shopPosts.length === 0 ? (
+                                    <div className="text-center py-10 bg-gray-50 rounded-2xl border border-dashed border-gray-200">
+                                        <Store className="w-10 h-10 text-gray-300 mx-auto mb-3" />
+                                        <p className="text-sm font-semibold text-gray-500">No updates posted yet</p>
+                                        <p className="text-xs text-gray-400 mt-1">Check back later for discounts and offers.</p>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-4">
+                                        {shopPosts.map(post => (
+                                            <div key={post._id} className="bg-white border border-gray-150 rounded-2xl p-4 shadow-sm space-y-3">
+                                                <div className="flex items-center justify-between text-xs text-gray-400 font-bold">
+                                                    <span className="flex items-center gap-1">
+                                                        <Clock className="w-3.5 h-3.5" />
+                                                        {new Date(post.createdAt).toLocaleDateString()}
+                                                    </span>
+                                                </div>
+                                                {post.content && (
+                                                    <p className="text-sm text-gray-600 leading-relaxed font-medium whitespace-pre-line">
+                                                        {post.content}
+                                                    </p>
+                                                )}
+                                                {post.images && post.images.length > 0 && (
+                                                    <div className="grid grid-cols-2 gap-2 mt-2">
+                                                        {post.images.map((img, i) => (
+                                                            <a key={i} href={img} target="_blank" rel="noopener noreferrer" className="relative group overflow-hidden rounded-xl h-24 bg-gray-50 border border-gray-100">
+                                                                <img src={img} alt={`Update upload ${i}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                                                            </a>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
                 </div>
             )}
 

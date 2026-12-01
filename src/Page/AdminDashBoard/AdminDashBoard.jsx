@@ -10,7 +10,7 @@ import { Link, NavLink, Outlet } from "react-router";
 import logo from "../../assets/logo.png";
 import { TiThMenuOutline } from "react-icons/ti";
 import { BsFilePost } from "react-icons/bs";
-import { FaFilePdf, FaHome, FaUsers, FaUserPlus } from "react-icons/fa";
+import { FaFilePdf, FaHome, FaUsers, FaUserPlus, FaHospital } from "react-icons/fa";
 import { IoMdAddCircleOutline } from "react-icons/io";
 import { BiSolidBookAdd } from "react-icons/bi";
 import { GrChannel } from "react-icons/gr";
@@ -436,6 +436,23 @@ const AdminDashBoard = () => {
                   <MdVerified />
                 </span>
                 Manage Social Response
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                className={({ isActive, isPending }) =>
+                  isActive
+                    ? "btn flex justify-start bg-teal-100 text-teal-800"
+                    : isPending
+                      ? "pending"
+                      : "btn flex justify-start bg-white"
+                }
+                to={"/dashboard/manage-hospital-desk"}
+              >
+                <span className="text-xl text-teal-600">
+                  <FaHospital />
+                </span>
+                My Hospital Desk
               </NavLink>
             </li>
             <li>

@@ -4,6 +4,8 @@ import {
   FaPlusCircle,
   FaRegComment,
   FaUserGraduate,
+  FaApple,
+  FaGooglePlay,
 } from "react-icons/fa";
 import { FaShop } from "react-icons/fa6";
 import {
@@ -34,6 +36,7 @@ import { Link, NavLink, useNavigate } from "react-router";
 import useUser from "../../Hooks/useUser";
 import { useEffect, useState, useRef } from "react";
 import toast from "react-hot-toast";
+import { uploadToS3 } from "../../utils/s3Upload";
 
 import usePublicAxios from "../../Hooks/usePublicAxios";
 import { IoIosSearch } from "react-icons/io";
@@ -49,6 +52,7 @@ import terms from "../../assets/terms-and-conditions.png";
 import socialRes from "../../assets/social-worker.png"
 import jobs from "../../assets/job-search.png"
 import { RiUserCommunityFill } from "react-icons/ri";
+import AppPromoHeader from "../AppPromoHeader/AppPromoHeader";
 
 const Navbar = () => {
   const { user, loading, refetch } = useUser();
@@ -331,30 +335,11 @@ const Navbar = () => {
 
     // Upload image if provided (optional)
     if (image) {
-      let imageFileToUpload = await compressImage(image);
-
-      // Upload the compressed image to ImgBB
-      const imageFormData = new FormData();
-      imageFormData.append("image", imageFileToUpload);
-
       try {
-        const response = await fetch(
-          `https://api.imgbb.com/1/upload?key=${IMG_BB_API_KEY}`,
-          {
-            method: "POST",
-            body: imageFormData,
-          }
-        );
-
-        const result = await response.json();
-        if (result.success) {
-          uploadedImageUrl = result.data.url;
-          toast.success("Image uploaded successfully");
-        } else {
-          toast.error("Image upload failed");
-          setPostLoading(false);
-          return;
-        }
+        let imageFileToUpload = await compressImage(image);
+        const result = await uploadToS3(imageFileToUpload, "images");
+        uploadedImageUrl = result.url;
+        toast.success("Image uploaded successfully");
       } catch (error) {
         console.error("Error uploading image:", error);
         toast.error("Image upload failed");
@@ -363,41 +348,15 @@ const Navbar = () => {
       }
     }
 
-    // Handle optional PDF upload to Cloudinary
+    // Handle optional PDF upload to S3
     if (pdfFile) {
-      const pdfFormData = new FormData();
-      pdfFormData.append("file", pdfFile);
-      pdfFormData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-
       try {
-        const response = await fetch(
-          `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`,
-          {
-            method: "POST",
-            body: pdfFormData,
-          }
-        );
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          console.error("Cloudinary Error:", errorData);
-          toast.error(
-            `PDF upload failed: ${errorData.error?.message || "Unknown error"}`
-          );
-          // Continue with post creation even if PDF upload fails
-        } else {
-          const result = await response.json();
-          if (result.secure_url) {
-            uploadedPdfUrl = result.secure_url;
-            toast.success("PDF uploaded successfully");
-          } else {
-            toast.error("PDF upload failed - no URL returned");
-          }
-        }
+        const result = await uploadToS3(pdfFile, "pdfs");
+        uploadedPdfUrl = result.url;
+        toast.success("PDF uploaded successfully");
       } catch (error) {
         console.error("Error uploading PDF:", error);
         toast.error("PDF upload failed - network error");
-        // Continue with post creation even if PDF upload fails
       }
     }
 
@@ -465,6 +424,7 @@ const Navbar = () => {
 
   return (
     <div className={` bg-none md:bg-gray-50  sticky top-0 z-50 `}>
+      <AppPromoHeader />
       {/* Mobile Header */}
       <div className=" bg-gray-50 py-3 pl-3 pr-3 lg:p-0 lg:hidden flex justify-between items-center relative">
         <div className="">
@@ -532,6 +492,35 @@ const Navbar = () => {
           >
             <HiX className="text-2xl text-gray-600" />
           </button>
+        </div>
+
+        {/* App Download Promo Box in Mobile Drawer */}
+        <div className="p-4 mx-3 my-3 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg border border-indigo-500/30">
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="text-lg">📱</span>
+            <h3 className="font-bold text-xs text-indigo-200">FlyBook & FlyConnect Apps</h3>
+          </div>
+          <p className="text-[11px] text-gray-300 mb-3 leading-snug">
+            Download our official Android & iOS apps to connect nearby, read books & chat on the go!
+          </p>
+          <div className="flex flex-col gap-2">
+            <a
+              href="https://play.google.com/store/apps/details?id=com.flybook&pcampaignid=web_share"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold py-2 rounded-xl transition-all shadow-sm"
+            >
+              <FaGooglePlay className="text-sm" /> Google Play Store
+            </a>
+            <a
+              href="https://apps.apple.com/us/app/flybook-connect-people-nearby/id6761653161"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold py-2 rounded-xl transition-all shadow-sm"
+            >
+              <FaApple className="text-base" /> Apple App Store
+            </a>
+          </div>
         </div>
 
         {/* Menu Items */}

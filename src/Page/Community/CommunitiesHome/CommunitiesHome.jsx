@@ -17,6 +17,7 @@ import DownNav from "../../../Components/DownNav/DownNav";
 import { useNavigate } from "react-router";
 import usePublicAxios from "../../../Hooks/usePublicAxios";
 import toast from "react-hot-toast";
+import { uploadToS3 } from "../../../utils/s3Upload";
 import AdsterraNativeBanner from "../../../Components/AdsterraNativeBanner";
 import AdsterraBanner300 from "../../../Components/AdsterraBanner300";
 import AdsterraMobile320x50 from "../../../Components/AdsterraMobile320x50";
@@ -163,42 +164,26 @@ const CommunitiesHome = () => {
     }
   };
 
-  // Image upload function using ImgBB API
+  // Image upload function using S3
   const uploadToImgBB = async (file, imageType) => {
-    const apiKey = import.meta.env.VITE_IMAGE_HOSTING_KEY;
-
     setIsUploading((prev) => ({ ...prev, [imageType]: true }));
 
     try {
-      const formData = new FormData();
-      formData.append("image", file);
-      formData.append("key", apiKey);
+      const result = await uploadToS3(file, "images");
+      const imageUrl = result.url;
 
-      const response = await fetch("https://api.imgbb.com/1/upload", {
-        method: "POST",
-        body: formData,
-      });
+      setFormData((prev) => ({
+        ...prev,
+        [imageType === "logo" ? "logo" : "coverImage"]: imageUrl,
+      }));
 
-      const data = await response.json();
-
-      if (data.success) {
-        const imageUrl = data.data.url;
-
-        setFormData((prev) => ({
-          ...prev,
-          [imageType === "logo" ? "logo" : "coverImage"]: imageUrl,
-        }));
-
-        if (imageType === "logo") {
-          setLogoPreview(imageUrl);
-        } else {
-          setCoverPreview(imageUrl);
-        }
-
-        return imageUrl;
+      if (imageType === "logo") {
+        setLogoPreview(imageUrl);
       } else {
-        throw new Error(data.error?.message || "Upload failed");
+        setCoverPreview(imageUrl);
       }
+
+      return imageUrl;
     } catch (error) {
       console.error("Upload error:", error);
       alert("Failed to upload image. Please try again.");

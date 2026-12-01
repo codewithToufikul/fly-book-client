@@ -45,9 +45,9 @@ export const createSocket = () => {
     console.error("Failed to create socket:", error);
     // Return a dummy socket that won't crash the app
     return {
-      on: () => {},
-      emit: () => {},
-      disconnect: () => {},
+      on: () => { },
+      emit: () => { },
+      disconnect: () => { },
       connected: false,
     };
   }

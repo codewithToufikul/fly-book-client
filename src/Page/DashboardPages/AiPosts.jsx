@@ -1,5 +1,6 @@
 import { useState } from "react";
 import usePublicAxios from "../../Hooks/usePublicAxios";
+import { uploadToS3 } from "../../utils/s3Upload";
 import toast from "react-hot-toast";
 import { useQuery } from "@tanstack/react-query";
 import { FaEdit, FaTrash } from "react-icons/fa";
@@ -98,21 +99,9 @@ const AiPosts = () => {
             // Compress the image
             const compressedFile = await imageCompression(imageFile, options);
 
-            // Create form data with compressed image
-            const formData = new FormData();
-            formData.append('image', compressedFile);
-
-            // Upload to ImgBB
-            const response = await fetch(
-                `https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_IMAGE_HOSTING_KEY}`,
-                {
-                    method: 'POST',
-                    body: formData,
-                }
-            );
-
-            const data = await response.json();
-            return data.data.url;
+            // Upload to S3
+            const result = await uploadToS3(compressedFile, "images");
+            return result.url;
         } catch (error) {
             console.error('Image upload failed:', error);
             throw error;

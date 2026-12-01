@@ -10,6 +10,7 @@ import { TbArrowsTransferUpDown } from "react-icons/tb";
 import { IoIosAddCircleOutline } from "react-icons/io";
 import usePublicAxios from "../../Hooks/usePublicAxios";
 import toast from "react-hot-toast";
+import { uploadToS3 } from "../../utils/s3Upload";
 import useAllBook from "../../Hooks/useAllBook";
 import { MdOutlineDoNotDisturb } from "react-icons/md";
 import { VscGitPullRequestCreate } from "react-icons/vsc";
@@ -147,21 +148,10 @@ const MyLibrary = () => {
       const locationInfo = await getCurrentLocation();
       toast.success('Location obtained!', { id: 'location' });
 
-      // Upload image to ImgBB
-      const formData = new FormData();
-      formData.append("image", bookData.image);
-
-      toast.loading('Uploading book...', { id: 'upload' });
-
-      const res = await fetch(
-        `https://api.imgbb.com/1/upload?key=${IMG_BB_API_KEY}`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-      const data = await res.json();
-      const imageUrl = data?.data?.url;
+      // Upload image to S3
+      toast.loading('Uploading book image...', { id: 'upload' });
+      const uploadRes = await uploadToS3(bookData.image, 'images');
+      const imageUrl = uploadRes.url;
 
       if (imageUrl) {
         const bookAllData = {
@@ -198,21 +188,11 @@ const MyLibrary = () => {
 
       if (continueWithoutLocation) {
         // Proceed without location
-        const formData = new FormData();
-        formData.append("image", bookData.image);
-
-        toast.loading('Uploading book...', { id: 'upload' });
+        toast.loading('Uploading book image...', { id: 'upload' });
 
         try {
-          const res = await fetch(
-            `https://api.imgbb.com/1/upload?key=${IMG_BB_API_KEY}`,
-            {
-              method: "POST",
-              body: formData,
-            }
-          );
-          const data = await res.json();
-          const imageUrl = data?.data?.url;
+          const uploadRes = await uploadToS3(bookData.image, 'images');
+          const imageUrl = uploadRes.url;
 
           if (imageUrl) {
             const bookAllData = {

@@ -8,6 +8,7 @@ import { Link, NavLink, Outlet } from "react-router";
 import { FaCodePullRequest } from "react-icons/fa6";
 import toast from "react-hot-toast";
 import imageCompression from "browser-image-compression";
+import { uploadToS3 } from "../../utils/s3Upload";
 
 const MyOnindoLibrary = () => {
   const { user, loading } = useUser();
@@ -59,20 +60,9 @@ const MyOnindoLibrary = () => {
     e.preventDefault();
     const currentDate = new Date().toLocaleDateString();
     const currentTime = new Date().toLocaleTimeString();
-    // Upload image to ImgBB
-    const formData = new FormData();
-    formData.append("image", bookData.image);
-
     try {
-      const res = await fetch(
-        `https://api.imgbb.com/1/upload?key=${IMG_BB_API_KEY}`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-      const data = await res.json();
-      const imageUrl = data?.data?.url;
+      const uploadRes = await uploadToS3(bookData.image, 'images');
+      const imageUrl = uploadRes.url;
 
       if (imageUrl) {
         const bookAllData = {

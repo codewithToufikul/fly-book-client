@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import toast from "react-hot-toast";
+import { uploadToS3 } from "../../utils/s3Upload";
 import * as pdfjsLib from "pdfjs-dist";
 
 // PDF.js worker init
@@ -78,6 +79,18 @@ const PdfAdd = () => {
       let metadata = { pageCount: 0, fileSize: 0 };
       let pdfUrl = "";
 
+      if (!bookCategory || bookCategory === "Select One") {
+        toast.error("Please select a category.");
+        setLoading(false);
+        return;
+      }
+
+      if (!uploadMethod || uploadMethod === "Select One") {
+        toast.error("Please select an upload method.");
+        setLoading(false);
+        return;
+      }
+
       if (uploadMethod === "Direct Upload" && formData.pdfFile) {
         metadata = await calculatePdfMetadata(formData.pdfFile);
 
@@ -85,32 +98,28 @@ const PdfAdd = () => {
           toast.warning("Could not read page count.");
         }
 
-        const pdfData = new FormData();
-        pdfData.append("file", formData.pdfFile);
-        pdfData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-
-        const pdfRes = await fetch(
-          `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/raw/upload`,
-          { method: "POST", body: pdfData }
-        );
-        const pdfResult = await pdfRes.json();
-        pdfUrl = pdfResult.secure_url;
+        const pdfUploadResult = await uploadToS3(formData.pdfFile, "pdfs");
+        pdfUrl = pdfUploadResult.url;
       } else if (uploadMethod === "Via Link") {
         pdfUrl = formData.pdfLink;
       } else if (uploadMethod === "Google Books Embed") {
         pdfUrl = formData.embedLink;
       }
 
-      const coverData = new FormData();
-      coverData.append("file", formData.coverPhoto);
-      coverData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+      if (!pdfUrl) {
+        toast.error("Please provide a valid PDF file or link.");
+        setLoading(false);
+        return;
+      }
 
-      const coverRes = await fetch(
-        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
-        { method: "POST", body: coverData }
-      );
-      const coverResult = await coverRes.json();
-      const coverUrl = coverResult.secure_url;
+      if (!formData.coverPhoto) {
+        toast.error("Please select a cover photo.");
+        setLoading(false);
+        return;
+      }
+
+      const coverUploadResult = await uploadToS3(formData.coverPhoto, "images");
+      const coverUrl = coverUploadResult.url;
 
       const bookData = {
         bookName: formData.bookName,
@@ -156,12 +165,12 @@ const PdfAdd = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen items-center justify-center">
+    <div className="min-h-screen py-10 flex flex-col items-center justify-start bg-gray-50 overflow-y-auto w-full">
       <h1 className="text-xl lg:text-3xl font-semibold text-center mt-5">
         Add PDF Book
       </h1>
-      <section>
-        <div className="mx-auto lg:min-w-[800px] px-4 sm:px-6 lg:px-8">
+      <section className="w-full max-w-4xl mt-8">
+        <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <div className="rounded-lg bg-gray-100 p-8 shadow-lg">
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div>

@@ -3,6 +3,7 @@ import Navbar from "../../Components/Navbar/Navbar";
 import DownNav from "../../Components/DownNav/DownNav";
 import usePublicAxios from "../../Hooks/usePublicAxios";
 import toast from "react-hot-toast";
+import { uploadToS3 } from "../../utils/s3Upload";
 
 const AddOrganization = () => {
     const publicAxios = usePublicAxios();
@@ -39,22 +40,14 @@ const AddOrganization = () => {
         setLoading(true);
 
         try {
-            // Upload image to ImgBB first
-            const imageData = new FormData();
-            imageData.append('image', formData.profileImage);
+            // Upload image to S3 first
+            const result = await uploadToS3(formData.profileImage, 'images');
             
-            const imgbbResponse = await fetch(`https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_IMAGE_HOSTING_KEY}`, {
-                method: 'POST',
-                body: imageData
-            });
-            
-            const imgbbData = await imgbbResponse.json();
-            
-            if (imgbbData.success) {
+            if (result.url) {
                 // Create final form data with image URL
                 const finalFormData = {
                     ...formData,
-                    profileImage: imgbbData.data.url
+                    profileImage: result.url
                 };
                 
                 // Post the organization data to the database using publicAxios

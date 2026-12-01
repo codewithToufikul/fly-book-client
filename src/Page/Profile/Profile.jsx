@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import axios from "axios";
+import { uploadToS3 } from "../../utils/s3Upload";
 import { X, Download, History, Coins, Loader2 } from "lucide-react";
 import useUser from "../../Hooks/useUser";
 import Navbar from "../../Components/Navbar/Navbar";
@@ -422,36 +423,30 @@ const Profile = () => {
     const options = {
       maxSizeMB: 0.03,
       maxHeightOrWidth: 500,
-      useWebWorker: true,
+      useWebWorker: false,
       mimeType: "image/webp",
     };
 
     try {
       while (compressedFile.size > 30 * 1024) {
-        compressedFile = await imageCompression(compressedFile, options);
+        try {
+          compressedFile = await imageCompression(compressedFile, options);
+        } catch (compressErr) {
+          console.warn("Image compression failed, using current state of file:", compressErr);
+          break; // Fallback to current state
+        }
       }
 
-      const formData = new FormData();
-      formData.append("image", compressedFile);
+      const result = await uploadToS3(compressedFile, "images");
+      const imageUrl = result.url;
 
-      const response = await axios.post(
-        `https://api.imgbb.com/1/upload?key=${IMG_BB_API_KEY}`,
-        formData
+      await axios.put(
+        "https://api.flybook.com.bd/profile/update",
+        { profileImageUrl: imageUrl },
+        { headers: { Authorization: `Bearer ${token}` } }
       );
-
-      if (response.data.success) {
-        const imageUrl = response.data.data.url;
-
-        await axios.put(
-          "https://api.flybook.com.bd/profile/update",
-          { profileImageUrl: imageUrl },
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        toast.success("Image uploaded successfully!");
-        refetch();
-      } else {
-        toast.error("Image upload failed.");
-      }
+      toast.success("Image uploaded successfully!");
+      refetch();
     } catch (error) {
       console.error("Error uploading image:", error);
       toast.error("Something went wrong. Please try again.");
@@ -472,34 +467,27 @@ const Profile = () => {
     const options = {
       maxSizeMB: 0.03,
       maxHeightOrWidth: 500,
-      useWebWorker: true,
+      useWebWorker: false,
       mimeType: "image/webp",
     };
 
     try {
-      const compressedFile = await imageCompression(file, options);
-
-      const formData = new FormData();
-      formData.append("image", compressedFile);
-
-      const response = await axios.post(
-        `https://api.imgbb.com/1/upload?key=${IMG_BB_API_KEY}`,
-        formData
-      );
-
-      if (response.data.success) {
-        const imageUrl = response.data.data.url;
-
-        await axios.put(
-          "https://api.flybook.com.bd/profile/cover/update",
-          { coverImageUrl: imageUrl },
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        toast.success("Image uploaded successfully!");
-        refetch();
-      } else {
-        toast.error("Image upload failed.");
+      try {
+        compressedFile = await imageCompression(file, options);
+      } catch (compressErr) {
+        console.warn("Image compression failed, using original file:", compressErr);
       }
+
+      const result = await uploadToS3(compressedFile, "images");
+      const imageUrl = result.url;
+
+      await axios.put(
+        "https://api.flybook.com.bd/profile/cover/update",
+        { coverImageUrl: imageUrl },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      toast.success("Image uploaded successfully!");
+      refetch();
     } catch (error) {
       console.error("Error uploading image:", error);
       alert("Something went wrong. Please try again.");

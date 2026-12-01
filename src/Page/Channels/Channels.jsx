@@ -5,6 +5,7 @@ import DownNav from '../../Components/DownNav/DownNav'
 import useUser from '../../Hooks/useUser'
 import toast from 'react-hot-toast'
 import { Link } from 'react-router'
+import { uploadToS3 } from '../../utils/s3Upload'
 import AdsterraNativeBanner from '../../Components/AdsterraNativeBanner'
 import AdsterraMobile320x50 from '../../Components/AdsterraMobile320x50'
 import Adsterra160x300 from '../../Components/Adsterra160x300'
@@ -124,37 +125,19 @@ function Channels() {
     return date.toLocaleDateString()
   }
 
-  // ImgBB upload function with better error handling
+  // Image upload function with S3 direct upload
   const uploadImageToImgBB = async (file) => {
-    if (!IMG_BB_API_KEY) {
-      toast.error('Image upload service not configured')
-      return ''
-    }
-
     // Validate file
     if (file.size > 5 * 1024 * 1024) { // 5MB limit
       toast.error('Image size should be less than 5MB')
       return ''
     }
 
-    const formData = new FormData()
-    formData.append('image', file)
-
     setUploading(true)
     try {
-      const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMG_BB_API_KEY}`, {
-        method: 'POST',
-        body: formData,
-      })
-
-      const data = await res.json()
-
-      if (data.success) {
-        toast.success('Image uploaded successfully!')
-        return data.data.url
-      } else {
-        throw new Error(data.error?.message || 'Upload failed')
-      }
+      const result = await uploadToS3(file, 'images')
+      toast.success('Image uploaded successfully!')
+      return result.url
     } catch (error) {
       console.error('Image upload error:', error)
       toast.error(`Upload failed: ${error.message}`)

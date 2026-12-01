@@ -48,12 +48,12 @@ const ThesisPost = () => {
     }
   };
   return (
-    <div className="flex flex-col h-screen items-center justify-center">
+    <div className="min-h-screen py-10 flex flex-col items-center justify-start bg-gray-50 overflow-y-auto w-full">
       <h1 className="text-xl lg:text-3xl font-semibold text-center mt-5">
         Add Research Articles
       </h1>
-      <section className="">
-        <div className="mx-auto lg:min-w-[800px] px-4  sm:px-6 lg:px-8">
+      <section className="w-full max-w-4xl mt-8">
+        <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <div className="">
             <div className="rounded-lg bg-gray-100p-8 shadow-lg lg:col-span-3 lg:p-12">
               <form onSubmit={handleSubmit} className="space-y-4">

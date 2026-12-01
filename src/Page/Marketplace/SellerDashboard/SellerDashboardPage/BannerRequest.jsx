@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import useUser from "../../../../Hooks/useUser";
 import usePublicAxios from "../../../../Hooks/usePublicAxios";
 import toast from "react-hot-toast";
+import { uploadToS3 } from "../../../../utils/s3Upload";
 import Swal from "sweetalert2";
 
 const BannerRequest = () => {
@@ -89,17 +90,13 @@ const BannerRequest = () => {
 
     try {
       setImageUploading(true);
-      const res = await fetch(imageHostingApi, {
-        method: "POST",
-        body: form,
-      });
-      const data = await res.json();
+      const result = await uploadToS3(file, "images");
       
-      if (data.success) {
+      if (result.url) {
         // Fixed: Properly update the image URL in formData
         setFormData(prev => ({ 
           ...prev, 
-          image: data.data.display_url 
+          image: result.url 
         }));
         toast.success("Image uploaded successfully!");
       } else {

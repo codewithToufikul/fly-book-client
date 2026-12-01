@@ -3,6 +3,7 @@ import { Store, Plus, Edit2, Trash2, Search, X, Check, AlertCircle, Navigation, 
 import usePublicAxios from '../../Hooks/usePublicAxios';
 import Swal from 'sweetalert2';
 import imageCompression from 'browser-image-compression';
+import { uploadToS3 } from "../../utils/s3Upload";
 
 const WallateShopManage = () => {
     const axiosPublic = usePublicAxios();
@@ -233,20 +234,13 @@ const WallateShopManage = () => {
             const options = { maxSizeMB: 0.5, maxWidthOrHeight: 1024, useWebWorker: true };
             const compressedFile = await imageCompression(file, options);
 
-            const uploadFormData = new FormData();
-            uploadFormData.append('image', compressedFile);
+            const result = await uploadToS3(compressedFile, 'images');
 
-            const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMG_BB_API_KEY}`, {
-                method: 'POST',
-                body: uploadFormData
-            });
-            const result = await response.json();
-
-            if (result.success) {
-                setFormData(prev => ({ ...prev, shopImage: result.data.url }));
+            if (result.url) {
+                setFormData(prev => ({ ...prev, shopImage: result.url }));
                 Swal.fire({ icon: 'success', title: 'Image Uploaded', timer: 1000, showConfirmButton: false });
             } else {
-                throw new Error(result.error.message);
+                throw new Error('Image upload failed: no URL returned');
             }
         } catch (error) {
             console.error('Upload error:', error);

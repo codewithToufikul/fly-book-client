@@ -1,17 +1,19 @@
-export async function uploadVideoToCloudinaryUnsigned(file, { cloudName, uploadPreset, folder = "courseVideos" }) {
-  if (!cloudName) throw new Error("Missing Cloudinary cloudName");
-  if (!uploadPreset) throw new Error("Missing Cloudinary uploadPreset");
+import { uploadToS3 } from "./s3Upload";
 
-  const url = `https://api.cloudinary.com/v1_1/${cloudName}/video/upload`;
-  const form = new FormData();
-  form.append("file", file);
-  form.append("upload_preset", uploadPreset);
-  if (folder) form.append("folder", folder);
-
-  const res = await fetch(url, { method: "POST", body: form });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`Cloudinary upload failed: ${res.status} ${text}`);
+/**
+ * Compatibility wrapper that replaces Cloudinary with S3 upload.
+ * Matches the original output format containing secure_url and public_id.
+ */
+export async function uploadVideoToCloudinaryUnsigned(file, options = {}) {
+  try {
+    const result = await uploadToS3(file, options.folder || "courseVideos");
+    return {
+      secure_url: result.url,
+      url: result.url,
+      public_id: result.publicId,
+    };
+  } catch (error) {
+    console.error("Error uploading to S3 (via cloudinaryUpload):", error);
+    throw error;
   }
-  return await res.json(); // contains secure_url, public_id, etc.
 }

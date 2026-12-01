@@ -3,6 +3,7 @@ import Navbar from '../../Components/Navbar/Navbar';
 import DownNav from '../../Components/DownNav/DownNav';
 import { useParams, useNavigate } from 'react-router';
 import useUser from '../../Hooks/useUser';
+import { uploadToS3 } from '../../utils/s3Upload';
 
 function ChannelBox() {
     const { channelId } = useParams();
@@ -86,27 +87,16 @@ function ChannelBox() {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     };
 
-    // Upload file to Cloudinary
+    // Upload file to S3
     const uploadToCloudinary = async (file) => {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-
-        const resourceType = file.type.startsWith('image/') ? 'image' :
-            file.type.startsWith('video/') ? 'video' : 'raw';
+        const folder = file.type.startsWith('image/') ? 'images' :
+            file.type.startsWith('video/') ? 'videos' : 'general';
 
         try {
-            const response = await fetch(
-                `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`,
-                {
-                    method: 'POST',
-                    body: formData,
-                }
-            );
-            const data = await response.json();
-            return data.secure_url;
+            const result = await uploadToS3(file, folder);
+            return result.url;
         } catch (error) {
-            console.error('Error uploading to Cloudinary:', error);
+            console.error('Error uploading to S3:', error);
             throw error;
         }
     };
