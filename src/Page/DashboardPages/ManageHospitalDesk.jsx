@@ -47,8 +47,13 @@ const ManageHospitalDesk = () => {
 
   const [activeTopTab, setActiveTopTab] = useState('consultations'); // 'consultations' | 'hospitals_approval'
   const [allHospitalsList, setAllHospitalsList] = useState([]);
-  const [hospitalsFilter, setHospitalsFilter] = useState('pending'); // 'pending' | 'approved' | 'rejected' | 'all'
+  const [hospitalsFilter, setHospitalsFilter] = useState('pending'); // 'pending' | 'approved' | 'rejected' | 'suspended' | 'all'
+  const [hospitalSearch, setHospitalSearch] = useState('');
   const [hospitalsLoading, setHospitalsLoading] = useState(false);
+  const [selectedHospitalDetail, setSelectedHospitalDetail] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [editingHospital, setEditingHospital] = useState(null);
+  const [savingHospital, setSavingHospital] = useState(false);
 
   // Ticket Form
   const [ticketForm, setTicketForm] = useState({
@@ -135,12 +140,14 @@ const ManageHospitalDesk = () => {
     fetchConversations();
     fetchHospitalsAndDoctors();
     fetchAllHospitals();
-  }, [filter, hospitalsFilter]);
+  }, [filter, hospitalsFilter, hospitalSearch]);
 
   const fetchAllHospitals = async () => {
     setHospitalsLoading(true);
     try {
-      const res = await axiosPublic.get(`/api/my-hospital/portal/admin/hospitals?status=${hospitalsFilter}`);
+      const res = await axiosPublic.get(
+        `/api/my-hospital/portal/admin/hospitals?status=${hospitalsFilter}&search=${encodeURIComponent(hospitalSearch)}`
+      );
       if (res.data.success) {
         setAllHospitalsList(res.data.hospitals || []);
       }
@@ -151,12 +158,79 @@ const ManageHospitalDesk = () => {
     }
   };
 
+  const handleOpenHospitalDetail = async (hosp) => {
+    setSelectedHospitalDetail({ hospital: hosp, doctors: [], recentTickets: [] });
+    setDetailLoading(true);
+    try {
+      const res = await axiosPublic.get(`/api/my-hospital/portal/admin/hospitals/${hosp._id}`);
+      if (res.data.success) {
+        setSelectedHospitalDetail({
+          hospital: res.data.hospital,
+          doctors: res.data.doctors || [],
+          recentTickets: res.data.recentTickets || [],
+        });
+      }
+    } catch (err) {
+      console.error('Error fetching hospital detail:', err);
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const handleSaveHospitalEdit = async (e) => {
+    e.preventDefault();
+    if (!editingHospital?._id) return;
+    setSavingHospital(true);
+    try {
+      const res = await axiosPublic.put(
+        `/api/my-hospital/portal/admin/hospitals/${editingHospital._id}`,
+        editingHospital
+      );
+      if (res.data.success) {
+        Swal.fire('Saved!', res.data.message || 'Hospital updated!', 'success');
+        setEditingHospital(null);
+        fetchAllHospitals();
+        fetchHospitalsAndDoctors();
+      }
+    } catch (err) {
+      Swal.fire('Error', err.response?.data?.message || err.message, 'error');
+    } finally {
+      setSavingHospital(false);
+    }
+  };
+
+  const handleDeleteHospital = async (hospitalId, hospitalName) => {
+    const confirm = await Swal.fire({
+      title: `Delete ${hospitalName}?`,
+      text: 'ডিলিট করলে এই হাসপাতাল এবং এর ডাক্তারদের তালিকা মুছে যাবে।',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#e11d48',
+      confirmButtonText: 'Yes, Delete!',
+    });
+    if (!confirm.isConfirmed) return;
+
+    try {
+      const res = await axiosPublic.delete(`/api/my-hospital/portal/admin/hospitals/${hospitalId}`);
+      if (res.data.success) {
+        Swal.fire('Deleted!', res.data.message || 'Hospital deleted.', 'success');
+        fetchAllHospitals();
+        fetchHospitalsAndDoctors();
+      }
+    } catch (err) {
+      Swal.fire('Error', err.response?.data?.message || err.message, 'error');
+    }
+  };
+
   const handleUpdateHospitalStatus = async (hospitalId, status, hospitalName) => {
-    const actionText = status === 'approved' ? 'Approve' : 'Reject';
+    const actionText =
+      status === 'approved' ? 'Approve' : status === 'suspended' ? 'Suspend' : 'Reject';
     const confirm = await Swal.fire({
       title: `${actionText} ${hospitalName}?`,
       text: status === 'approved' 
         ? 'অনুমোদন দিলে হাসপাতালটি পোর্টালে লগইন করতে পারবে এবং অ্যাপে প্রদর্শিত হবে।'
+        : status === 'suspended'
+        ? 'সাসপেন্ড করলে হাসপাতালটি আপাতত লগইন করতে পারবে না।'
         : 'প্রত্যাখ্যান করলে হাসপাতালটি লগইন করতে পারবে না।',
       icon: status === 'approved' ? 'question' : 'warning',
       showCancelButton: true,
@@ -414,26 +488,39 @@ const ManageHospitalDesk = () => {
               </p>
             </div>
 
-            {/* Status Filter */}
-            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
-              {[
-                { id: 'pending', label: 'Pending Review' },
-                { id: 'approved', label: 'Approved Partners' },
-                { id: 'rejected', label: 'Rejected' },
-                { id: 'all', label: 'All Hospitals' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setHospitalsFilter(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    hospitalsFilter === tab.id
-                      ? 'bg-white text-teal-700 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+            {/* Search & Status Filter */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={12} />
+                <input
+                  type="text"
+                  placeholder="Search name, code, email, city..."
+                  value={hospitalSearch}
+                  onChange={(e) => setHospitalSearch(e.target.value)}
+                  className="pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-teal-500 w-56"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                {[
+                  { id: 'pending', label: 'Pending' },
+                  { id: 'approved', label: 'Approved' },
+                  { id: 'suspended', label: 'Suspended' },
+                  { id: 'rejected', label: 'Rejected' },
+                  { id: 'all', label: 'All' },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setHospitalsFilter(tab.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                      hospitalsFilter === tab.id
+                        ? 'bg-white text-teal-700 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -452,7 +539,7 @@ const ManageHospitalDesk = () => {
                     <th className="py-3 px-3">Code</th>
                     <th className="py-3 px-3">Admin Email & Phone</th>
                     <th className="py-3 px-3">City / Address</th>
-                    <th className="py-3 px-3">Discount</th>
+                    <th className="py-3 px-3">Discount & Stats</th>
                     <th className="py-3 px-3">Status</th>
                     <th className="py-3 px-3 text-right">Actions</th>
                   </tr>
@@ -479,8 +566,13 @@ const ManageHospitalDesk = () => {
                         <div className="font-bold">{hosp.city}</div>
                         <div className="text-[11px] text-slate-400 truncate">{hosp.address}</div>
                       </td>
-                      <td className="py-3 px-3 font-black text-emerald-600 text-sm">
-                        {hosp.defaultDiscountPercent || 15}%
+                      <td className="py-3 px-3">
+                        <div className="font-black text-emerald-600 text-sm">
+                          {hosp.defaultDiscountPercent || 15}%
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          👨‍⚕️ {hosp.doctorCount || 0} Docs • 🎫 {hosp.ticketCount || 0} Tickets
+                        </div>
                       </td>
                       <td className="py-3 px-3">
                         <span
@@ -489,6 +581,8 @@ const ManageHospitalDesk = () => {
                               ? 'bg-emerald-100 text-emerald-700'
                               : hosp.status === 'rejected'
                               ? 'bg-rose-100 text-rose-700'
+                              : hosp.status === 'suspended'
+                              ? 'bg-slate-200 text-slate-700'
                               : 'bg-amber-100 text-amber-700'
                           }`}
                         >
@@ -496,7 +590,24 @@ const ManageHospitalDesk = () => {
                         </span>
                       </td>
                       <td className="py-3 px-3 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          <button
+                            onClick={() => handleOpenHospitalDetail(hosp)}
+                            className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-[11px] transition"
+                          >
+                            View
+                          </button>
+                          <button
+                            onClick={() =>
+                              setEditingHospital({
+                                ...hosp,
+                                defaultDiscountPercent: hosp.defaultDiscountPercent || 15,
+                              })
+                            }
+                            className="px-2 py-1 bg-sky-100 hover:bg-sky-200 text-sky-700 rounded-lg font-bold text-[11px] transition"
+                          >
+                            Edit
+                          </button>
                           {hosp.status !== 'approved' && (
                             <button
                               onClick={() => handleUpdateHospitalStatus(hosp._id, 'approved', hosp.name)}
@@ -505,7 +616,15 @@ const ManageHospitalDesk = () => {
                               Approve
                             </button>
                           )}
-                          {hosp.status !== 'rejected' && (
+                          {hosp.status === 'approved' && (
+                            <button
+                              onClick={() => handleUpdateHospitalStatus(hosp._id, 'suspended', hosp.name)}
+                              className="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-bold text-[11px] transition"
+                            >
+                              Suspend
+                            </button>
+                          )}
+                          {hosp.status !== 'rejected' && hosp.status !== 'approved' && (
                             <button
                               onClick={() => handleUpdateHospitalStatus(hosp._id, 'rejected', hosp.name)}
                               className="px-2.5 py-1 bg-rose-500 hover:bg-rose-600 text-white rounded-lg font-bold text-[11px] transition shadow-sm"
@@ -513,6 +632,12 @@ const ManageHospitalDesk = () => {
                               Reject
                             </button>
                           )}
+                          <button
+                            onClick={() => handleDeleteHospital(hosp._id, hosp.name)}
+                            className="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-lg font-bold text-[11px] transition"
+                          >
+                            Delete
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -1033,13 +1158,15 @@ const ManageHospitalDesk = () => {
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Special Instructions / Notes</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Bring previous reports / Arrive 15 mins early"
+                  <label className="block font-bold text-slate-700 mb-1">
+                    Special Note / বিশেষ নির্দেশনা (Bangla Supported)
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="যেমন: সকাল ১০টার মধ্যে পূর্বের রিপোর্ট সাথে নিয়ে আসবেন।"
                     value={ticketForm.specialInstructions}
                     onChange={(e) => setTicketForm({ ...ticketForm, specialInstructions: e.target.value })}
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl"
+                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl resize-y"
                   />
                 </div>
 
@@ -1057,6 +1184,227 @@ const ManageHospitalDesk = () => {
         </div>
       </div>
       </>
+      )}
+
+      {/* Hospital Details Modal */}
+      {selectedHospitalDetail && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[88vh] overflow-hidden flex flex-col">
+            <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+              <div>
+                <h3 className="text-lg font-black text-slate-800">
+                  {selectedHospitalDetail.hospital?.name}
+                </h3>
+                <p className="text-xs text-slate-500 font-mono">
+                  Code: {selectedHospitalDetail.hospital?.code || 'N/A'} • Status:{' '}
+                  {(selectedHospitalDetail.hospital?.status || 'pending').toUpperCase()}
+                </p>
+              </div>
+              <button
+                onClick={() => setSelectedHospitalDetail(null)}
+                className="px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-bold text-slate-700"
+              >
+                Close
+              </button>
+            </div>
+            <div className="p-5 overflow-y-auto space-y-5 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div>
+                  <div className="font-bold text-slate-500">Manager / Admin</div>
+                  <div className="font-bold text-slate-800">
+                    {selectedHospitalDetail.hospital?.adminName || 'N/A'}
+                  </div>
+                  <div className="text-slate-600">
+                    📧 {selectedHospitalDetail.hospital?.email || selectedHospitalDetail.hospital?.adminEmail}
+                  </div>
+                  <div className="text-slate-600">
+                    📞 {selectedHospitalDetail.hospital?.phone || 'N/A'}
+                  </div>
+                </div>
+                <div>
+                  <div className="font-bold text-slate-500">Location & Discount</div>
+                  <div className="font-bold text-slate-800">
+                    {selectedHospitalDetail.hospital?.city || 'N/A'}
+                  </div>
+                  <div className="text-slate-600">
+                    {selectedHospitalDetail.hospital?.address || 'N/A'}
+                  </div>
+                  <div className="text-emerald-600 font-black mt-1">
+                    Discount: {selectedHospitalDetail.hospital?.defaultDiscountPercent || 15}% • License:{' '}
+                    {selectedHospitalDetail.hospital?.licenseNumber || 'None'}
+                  </div>
+                </div>
+              </div>
+
+              {detailLoading ? (
+                <div className="text-center py-6 text-slate-400">Loading doctors & tickets...</div>
+              ) : (
+                <>
+                  <div>
+                    <h4 className="font-black text-slate-800 mb-2">
+                      Registered Doctors ({selectedHospitalDetail.doctors.length})
+                    </h4>
+                    {selectedHospitalDetail.doctors.length === 0 ? (
+                      <div className="text-slate-400 bg-slate-50 p-3 rounded-lg">No doctors added yet.</div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {selectedHospitalDetail.doctors.map((d) => (
+                          <div key={d._id} className="p-2.5 border border-slate-200 rounded-xl bg-white">
+                            <div className="font-bold text-slate-800">{d.name}</div>
+                            <div className="text-[11px] text-teal-700">{d.specialty} • {d.degrees}</div>
+                            <div className="text-[11px] text-slate-500">
+                              Fee: ৳{d.consultationFee || 0} • {d.availableDays} ({d.availableTime})
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <h4 className="font-black text-slate-800 mb-2">
+                      Recent Tickets ({selectedHospitalDetail.recentTickets.length})
+                    </h4>
+                    {selectedHospitalDetail.recentTickets.length === 0 ? (
+                      <div className="text-slate-400 bg-slate-50 p-3 rounded-lg">No tickets issued yet.</div>
+                    ) : (
+                      <div className="space-y-1.5">
+                        {selectedHospitalDetail.recentTickets.slice(0, 8).map((t) => (
+                          <div
+                            key={t._id}
+                            className="flex items-center justify-between p-2 border border-slate-200 rounded-lg bg-white"
+                          >
+                            <div>
+                              <span className="font-mono font-bold text-teal-700 mr-2">{t.ticketNumber}</span>
+                              <span className="font-semibold text-slate-800">{t.patientName}</span>
+                              <span className="text-slate-500 ml-2">({t.doctorName})</span>
+                            </div>
+                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                              {t.status}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Hospital Modal */}
+      {editingHospital && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+              <h3 className="text-base font-black text-slate-800">Edit Hospital Info</h3>
+              <button
+                onClick={() => setEditingHospital(null)}
+                className="text-xs font-bold text-slate-500 hover:text-slate-800"
+              >
+                ✕
+              </button>
+            </div>
+            <form onSubmit={handleSaveHospitalEdit} className="p-5 space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Hospital Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingHospital.name || ''}
+                    onChange={(e) => setEditingHospital({ ...editingHospital, name: e.target.value })}
+                    className="w-full p-2 border border-slate-200 rounded-xl bg-slate-50"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Hospital Code</label>
+                  <input
+                    type="text"
+                    value={editingHospital.code || ''}
+                    onChange={(e) => setEditingHospital({ ...editingHospital, code: e.target.value })}
+                    className="w-full p-2 border border-slate-200 rounded-xl bg-slate-50 font-mono"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Phone</label>
+                  <input
+                    type="text"
+                    value={editingHospital.phone || ''}
+                    onChange={(e) => setEditingHospital({ ...editingHospital, phone: e.target.value })}
+                    className="w-full p-2 border border-slate-200 rounded-xl bg-slate-50"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Discount (%)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={editingHospital.defaultDiscountPercent ?? 15}
+                    onChange={(e) =>
+                      setEditingHospital({ ...editingHospital, defaultDiscountPercent: Number(e.target.value) })
+                    }
+                    className="w-full p-2 border border-slate-200 rounded-xl bg-slate-50 font-bold text-emerald-600"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">City</label>
+                  <input
+                    type="text"
+                    value={editingHospital.city || ''}
+                    onChange={(e) => setEditingHospital({ ...editingHospital, city: e.target.value })}
+                    className="w-full p-2 border border-slate-200 rounded-xl bg-slate-50"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Status</label>
+                  <select
+                    value={editingHospital.status || 'pending'}
+                    onChange={(e) => setEditingHospital({ ...editingHospital, status: e.target.value })}
+                    className="w-full p-2 border border-slate-200 rounded-xl bg-slate-50"
+                  >
+                    <option value="pending">Pending</option>
+                    <option value="approved">Approved</option>
+                    <option value="suspended">Suspended</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Address</label>
+                <input
+                  type="text"
+                  value={editingHospital.address || ''}
+                  onChange={(e) => setEditingHospital({ ...editingHospital, address: e.target.value })}
+                  className="w-full p-2 border border-slate-200 rounded-xl bg-slate-50"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingHospital(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingHospital}
+                  className="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold"
+                >
+                  {savingHospital ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

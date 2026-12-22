@@ -447,6 +447,23 @@ const AdminDashBoard = () => {
                       ? "pending"
                       : "btn flex justify-start bg-white"
                 }
+                to={"/dashboard/manage-newspaper"}
+              >
+                <span className="text-xl text-teal-600">
+                  <FaHospital />
+                </span>
+                আমাদের নিউজ পেপার
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                className={({ isActive, isPending }) =>
+                  isActive
+                    ? "btn flex justify-start bg-teal-100 text-teal-800"
+                    : isPending
+                      ? "pending"
+                      : "btn flex justify-start bg-white"
+                }
                 to={"/dashboard/manage-hospital-desk"}
               >
                 <span className="text-xl text-teal-600">

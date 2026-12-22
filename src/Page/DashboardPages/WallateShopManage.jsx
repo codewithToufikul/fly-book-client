@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Store, Plus, Edit2, Trash2, Search, X, Check, AlertCircle, Navigation, Loader2, Upload, Phone, User, Tag, DollarSign, MapPin } from 'lucide-react';
+import { Store, Plus, Edit2, Trash2, Search, X, Check, AlertCircle, Navigation, Loader2, Upload, Phone, User, Tag, DollarSign, MapPin, PauseCircle, PlayCircle } from 'lucide-react';
 import usePublicAxios from '../../Hooks/usePublicAxios';
 import Swal from 'sweetalert2';
 import imageCompression from 'browser-image-compression';
@@ -16,6 +16,7 @@ const WallateShopManage = () => {
     const [editMode, setEditMode] = useState(false);
     const [selectedShopId, setSelectedShopId] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'pending' | 'active' | 'paused'
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [mapLoaded, setMapLoaded] = useState(false);
     const [mapSearchQuery, setMapSearchQuery] = useState('');
@@ -41,7 +42,8 @@ const WallateShopManage = () => {
         paymentPercentage: '',
         mapLocation: { lat: 23.8103, lng: 90.4125 },
         shopOwnerName: '',
-        contactNumber: ''
+        contactNumber: '',
+        status: 'active'
     });
 
     // Load Google Maps Script
@@ -366,11 +368,41 @@ const WallateShopManage = () => {
         }
     };
 
-    const filteredShops = shops.filter(shop =>
-        shop.shopName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        shop.shopCategory?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        shop.shopOwnerName?.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const handleTogglePause = async (shop) => {
+        const isPaused = shop.status === 'paused';
+        const nextStatus = isPaused ? 'active' : 'paused';
+        const result = await Swal.fire({
+            title: isPaused ? `Resume ${shop.shopName}?` : `সাময়িক অফ করবেন (${shop.shopName})?`,
+            text: isPaused
+                ? 'Shop will become visible to customers again.'
+                : 'সাময়িক অফ করলে কাস্টমার অ্যাপে শপটি দেখাবে না, পরে আবার চালু করা যাবে।',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: isPaused ? '#0d9488' : '#d97706',
+            confirmButtonText: isPaused ? 'Yes, Activate!' : 'Yes, Pause Shop',
+        });
+
+        if (result.isConfirmed) {
+            try {
+                await axiosPublic.put(`/api/shops/${shop._id}`, { status: nextStatus });
+                setShops(prev => prev.map(s => (s._id === shop._id ? { ...s, status: nextStatus } : s)));
+                Swal.fire(isPaused ? 'Activated!' : 'Paused!', `Shop is now ${nextStatus}.`, 'success');
+            } catch (error) {
+                Swal.fire('Error', 'Failed to update shop status', 'error');
+            }
+        }
+    };
+
+    const filteredShops = shops.filter(shop => {
+        const matchesSearch =
+            shop.shopName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            shop.shopCategory?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            shop.shopOwnerName?.toLowerCase().includes(searchTerm.toLowerCase());
+        if (!matchesSearch) return false;
+        const st = shop.status || 'active';
+        if (statusFilter !== 'all' && st !== statusFilter) return false;
+        return true;
+    });
 
     return (
         <div className="min-h-screen bg-gray-50 p-4 md:p-8">
@@ -405,6 +437,25 @@ const WallateShopManage = () => {
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none"
                         />
+                    </div>
+                    <div className="md:col-span-2 flex flex-wrap items-center gap-2">
+                        {[
+                            { id: 'all', label: 'All' },
+                            { id: 'pending', label: 'Pending' },
+                            { id: 'active', label: 'Active' },
+                            { id: 'paused', label: 'Paused (সাময়িক অফ)' },
+                        ].map(tab => (
+                            <button
+                                key={tab.id}
+                                onClick={() => setStatusFilter(tab.id)}
+                                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${statusFilter === tab.id
+                                        ? 'bg-indigo-600 text-white shadow'
+                                        : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'
+                                    }`}
+                            >
+                                {tab.label}
+                            </button>
+                        ))}
                     </div>
                 </div>
 
@@ -450,13 +501,20 @@ const WallateShopManage = () => {
                                                     {shop.locationDetails?.area && ` | Area: ${shop.locationDetails.area}`}
                                                 </div>
                                                 <div className="text-[10px] text-gray-400 flex items-center gap-1 mt-1">
-                                                    <MapPin className="w-2.5 h-2.5" /> {shop.mapLocation?.lat.toFixed(4)}, {shop.mapLocation?.lng.toFixed(4)}
+                                                    <MapPin className="w-2.5 h-2.5" /> {shop.mapLocation?.lat?.toFixed(4)}, {shop.mapLocation?.lng?.toFixed(4)}
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
-                                                <span className={`px-3 py-1 rounded-full text-xs font-bold ${shop.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+                                                    <span className="font-bold text-indigo-600">{shop.paymentPercentage || 0}%</span>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <span className={`px-3 py-1 rounded-full text-xs font-bold ${shop.status === 'active' || !shop.status
+                                                        ? 'bg-green-100 text-green-700'
+                                                        : shop.status === 'paused'
+                                                            ? 'bg-orange-100 text-orange-700'
+                                                            : 'bg-yellow-100 text-yellow-700'
                                                     }`}>
-                                                    {shop.status || 'active'}
+                                                    {shop.status === 'paused' ? 'Paused (সাময়িক অফ)' : (shop.status || 'active')}
                                                 </span>
                                             </td>
                                             <td className="px-6 py-4 text-sm">
@@ -464,19 +522,31 @@ const WallateShopManage = () => {
                                                 <div className="text-gray-500">{shop.contactNumber}</div>
                                             </td>
                                             <td className="px-6 py-4">
-                                                <div className="flex justify-center gap-2">
-                                                    {shop.status === 'pending' && (
-                                                        <button
-                                                            onClick={() => handleApprove(shop._id)}
-                                                            className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
-                                                            title="Approve Shop"
-                                                        >
-                                                            <Check className="w-4 h-4" />
-                                                        </button>
-                                                    )}
-                                                    <button onClick={() => openEditModal(shop)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"><Edit2 className="w-4 h-4" /></button>
-                                                    <button onClick={() => handleDelete(shop._id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"><Trash2 className="w-4 h-4" /></button>
-                                                </div>
+                                                    <div className="flex justify-center gap-1.5">
+                                                        {shop.status === 'pending' && (
+                                                            <button
+                                                                onClick={() => handleApprove(shop._id)}
+                                                                className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                                                                title="Approve Shop"
+                                                            >
+                                                                <Check className="w-4 h-4" />
+                                                            </button>
+                                                        )}
+                                                        {shop.status !== 'pending' && (
+                                                            <button
+                                                                onClick={() => handleTogglePause(shop)}
+                                                                className={`p-2 rounded-lg transition-colors ${shop.status === 'paused'
+                                                                        ? 'text-emerald-600 hover:bg-emerald-50'
+                                                                        : 'text-amber-600 hover:bg-amber-50'
+                                                                    }`}
+                                                                title={shop.status === 'paused' ? 'Resume Shop' : 'সাময়িক অফ (Pause)'}
+                                                            >
+                                                                {shop.status === 'paused' ? <PlayCircle className="w-4 h-4" /> : <PauseCircle className="w-4 h-4" />}
+                                                            </button>
+                                                        )}
+                                                        <button onClick={() => openEditModal(shop)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit Shop"><Edit2 className="w-4 h-4" /></button>
+                                                        <button onClick={() => handleDelete(shop._id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete Shop"><Trash2 className="w-4 h-4" /></button>
+                                                    </div>
                                             </td>
                                         </tr>
                                     ))}

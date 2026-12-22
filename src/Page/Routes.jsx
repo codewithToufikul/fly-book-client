@@ -150,6 +150,7 @@ const WallateShopManage = lazy(() => import("./DashboardPages/WallateShopManage"
 const AdminPointWithdraw = lazy(() => import("./DashboardPages/AdminPointWithdraw"));
 const ManageSocialResponse = lazy(() => import("./DashboardPages/ManageSocialResponse"));
 const ManageHospitalDesk = lazy(() => import("./DashboardPages/ManageHospitalDesk"));
+const ManageNewspaper = lazy(() => import("./DashboardPages/ManageNewspaper"));
 const DeleteAccount = lazy(() => import("./DeleteAccount/DeleteAccount"));
 const CSAE = lazy(() => import("./CSAE/CSAE"));
 const BookJourneyMap = lazy(() => import("./BookJourneyMap/BookJourneyMap"));
@@ -386,6 +387,10 @@ export const router = createBrowserRouter([
                     {
                         path: '/dashboard/manage-hospital-desk',
                         element: <AdminRoute><PrivateRoute><SuspenseWrapper><ManageHospitalDesk /></SuspenseWrapper></PrivateRoute></AdminRoute>
+                    },
+                    {
+                        path: '/dashboard/manage-newspaper',
+                        element: <AdminRoute><PrivateRoute><SuspenseWrapper><ManageNewspaper /></SuspenseWrapper></PrivateRoute></AdminRoute>
                     },
                     {
                         path: '/dashboard/book-journey',
