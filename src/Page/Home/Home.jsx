@@ -625,7 +625,7 @@ const Home = () => {
             </div>
           </div>
           <nav
-            className="fb-glass sticky z-20 top-[124px] lg:top-[80px]"
+            className="fb-glass"
           >
             <div className="p-3">
               <div className="overflow-x-auto w-full">

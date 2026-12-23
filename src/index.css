@@ -47,14 +47,14 @@ svg,
   --fb-bg:#F6F9FF; --fb-card:rgba(255,255,255,.82); --fb-border:#E3EAF5;
   --fb-text:#0F1B2D; --fb-text-2:#5B6B82; --fb-chip:#EAF1FC;
   --fb-shadow:0 8px 28px rgba(20,80,180,.08);
-  --fb-blob:#DCEBFD; --fb-blob-2:#E1F3FE;
+  --fb-blob:#DCEBFD; --fb-blob-2:#E1F3FE; --fb-nav:rgba(246,249,255,.90);
 }
 .dark,[data-theme="dark"]{
   --fb-primary:#2E6BD8; --fb-sky:#38BDF8; --fb-ink:#0B1424;
   --fb-bg:#0B1424; --fb-card:rgba(255,255,255,.06); --fb-border:rgba(255,255,255,.10);
   --fb-text:#F2F6FC; --fb-text-2:#93A5BE; --fb-chip:rgba(255,255,255,.08);
   --fb-shadow:0 8px 28px rgba(0,0,0,.35);
-  --fb-blob:#12233F; --fb-blob-2:#0E2A3D;
+  --fb-blob:#12233F; --fb-blob-2:#0E2A3D; --fb-nav:rgba(11,20,36,.88);
 }
 body{background:var(--fb-bg);color:var(--fb-text)}
 .fb-home{background:var(--fb-bg);color:var(--fb-text);min-height:100vh;position:relative;overflow-x:clip}
@@ -64,7 +64,7 @@ body{background:var(--fb-bg);color:var(--fb-text)}
   border-radius:999px;padding:6px 14px;font-weight:600;transition:all .2s}
 .fb-chip:hover{color:var(--fb-primary)}
 .fb-chip-active{background:var(--fb-primary)!important;color:#fff!important;border-color:var(--fb-primary)}
-.fb-nav-glass{background:var(--fb-card);border-bottom:1px solid var(--fb-border);
+.fb-nav-glass{background:var(--fb-nav);border-bottom:1px solid var(--fb-border);
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 /* Loading / splash */
 .fb-splash{position:relative;overflow:hidden;background:var(--fb-bg);color:var(--fb-text)}
@@ -86,6 +86,8 @@ body{background:var(--fb-bg);color:var(--fb-text)}
 .fb-home::before{width:560px;height:560px;background:var(--fb-blob);top:-260px;left:-200px;opacity:.55}
 .fb-home::after{width:480px;height:480px;background:var(--fb-blob-2);bottom:-240px;right:-160px;opacity:.6}
 .fb-home>*{position:relative;z-index:1}
+.fb-navbar{position:sticky;top:0;z-index:50}
+.fb-home>.fb-navbar{position:sticky;top:0;z-index:50}
 .fb-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:9999px;
   color:var(--fb-text);background:transparent;border:1px solid transparent;transition:all .2s;cursor:pointer}
 .fb-icon-btn svg{width:21px;height:21px}

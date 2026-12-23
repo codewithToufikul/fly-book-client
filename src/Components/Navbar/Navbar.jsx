@@ -426,7 +426,7 @@ const Navbar = () => {
   return (
     <>
       <AppPromoHeader />
-      <div className="fb-nav-glass sticky top-0 z-50">
+      <div className="fb-navbar fb-nav-glass">
       {/* Mobile Header */}
       <div className="fb-nav-glass py-3 pl-3 pr-3 lg:p-0 lg:hidden flex justify-between items-center relative">
         <div className="">
