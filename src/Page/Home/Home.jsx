@@ -7,10 +7,8 @@ import {
   useCallback,
 } from "react";
 import Navbar from "../../Components/Navbar/Navbar";
-import heartfill from "../../assets/heart.png";
-import send from "../../assets/sent.png";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FaRegHeart } from "react-icons/fa";
+import { Heart, Share2, MessageCircle, Image as ImageIcon, BookOpen, PenLine } from "lucide-react";
 import useUser from "../../Hooks/useUser";
 import usePublicAxios from "../../Hooks/usePublicAxios";
 import toast from "react-hot-toast";
@@ -594,7 +592,7 @@ const Home = () => {
   return (
     <div className="fb-home">
       <Navbar />
-      <div className="w-full lg:grid lg:grid-cols-3 mt-5 px-3">
+      <div className="w-full max-w-[1400px] mx-auto lg:grid lg:grid-cols-[300px_minmax(0,1fr)_320px] gap-5 mt-5 px-3 lg:px-5">
         <div>
           <Suspense
             fallback={
@@ -606,14 +604,32 @@ const Home = () => {
             <Categories />
           </Suspense>
         </div>
-        <div className="space-y-5 mt-10 lg:mt-5">
+        <div className="space-y-5 mt-10 lg:mt-0 w-full max-w-[680px] mx-auto">
+          <div className="fb-glass p-4 hidden lg:block">
+            <div className="flex items-center gap-3">
+              {user?.profileImage ? (
+                <img className="w-10 h-10 rounded-full object-cover" src={user.profileImage} alt="" />
+              ) : (
+                <span className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm" style={{ background: "var(--fb-primary)" }}>
+                  {(user?.name || "F").slice(0, 1)}
+                </span>
+              )}
+              <Link to="/public-opinion" className="flex-1 rounded-full px-5 py-2.5 text-sm" style={{ background: "var(--fb-chip)", color: "var(--fb-text-2)", border: "1px solid var(--fb-border)" }}>
+                কিছু লিখুন{user?.name ? `, ${user.name.split(" ")[0]}` : ""}...
+              </Link>
+            </div>
+            <div className="flex gap-2 mt-3">
+              <Link to="/public-opinion" className="fb-chip inline-flex items-center gap-2 text-sm"><ImageIcon size={16} /> Photo</Link>
+              <Link to="/my-library" className="fb-chip inline-flex items-center gap-2 text-sm"><BookOpen size={16} /> Book</Link>
+              <Link to="/public-opinion" className="fb-chip inline-flex items-center gap-2 text-sm"><PenLine size={16} /> Opinion</Link>
+            </div>
+          </div>
           <nav
-            className={`fb-nav-glass fixed w-full lg:w-[650px] z-20 top-[115px] lg:top-[65px] left-1/2 transform -translate-x-1/2 border-b border-gray-200 transition-transform duration-300 ${showNav ? "translate-y-0" : "-translate-y-full  top-[50px]"
-              }`}
+            className="fb-glass sticky z-20 top-[76px] lg:top-[84px]"
           >
-            <div className="p-4 flex justify-center">
+            <div className="p-3">
               <div className="overflow-x-auto w-full">
-                <ul className="flex w-[650px] justify-between justify-evenly font-medium whitespace-nowrap ">
+                <ul className="flex gap-2 font-medium whitespace-nowrap overflow-x-auto pb-1">
                   {categories.map((category) => (
                     <li key={category._id}>
                       <button
@@ -713,14 +729,14 @@ const Home = () => {
                           ? lastPostElementRef
                           : null
                       }
-                      className="card fb-glass"
+                      className="card fb-glass fb-post"
                     >
-                      <div className="card-body p-4">
-                        <h2 className="card-title text-xl lg:text-3xl">
+                      <div className="card-body">
+                        <h2 className="text-xl lg:text-[26px] font-bold leading-snug" style={{color:"var(--fb-text)"}}>
                           {postTitle}
                         </h2>
 
-                        <div className="text-sm lg:text-lg whitespace-pre-wrap">
+                        <div className="text-[15px] leading-relaxed whitespace-pre-wrap mt-2" style={{color:"var(--fb-text)"}}>
                           {displayText ? (
                             expandedPosts[post._id] ? (
                               <div className="space-y-3">
@@ -839,7 +855,7 @@ const Home = () => {
                       {postImage && (
                         <figure className="w-full">
                           <img
-                            className="h-[200px] lg:h-[300px] w-full object-cover"
+                            className="h-[220px] lg:h-[320px] w-full object-cover"
                             src={postImage}
                             alt={postTitle}
                             onError={(e) => {
@@ -849,43 +865,24 @@ const Home = () => {
                           />
                         </figure>
                       )}
-                      <div className="p-5 flex justify-between items-center">
-                        <div className="flex items-center gap-1">
-                          {user && post.likedBy?.includes(user.id) ? (
-                            likingPosts[post._id] ? (
-                              <span className="loading loading-spinner loading-md mr-2"></span>
-                            ) : (
-                              <img
-                                onClick={() => handleUnlike(post._id)}
-                                className="w-8 lg:w-10 mr-2 cursor-pointer"
-                                src={heartfill}
-                                alt=""
-                              />
-                            )
-                          ) : likingPosts[post._id] ? (
-                            <span className="loading loading-spinner loading-md mr-2"></span>
-                          ) : (
-                            <h1
-                              onClick={() => handlePostLike(post._id)}
-                              className="cursor-pointer text-[32px] mr-2"
-                            >
-                              <FaRegHeart />
-                            </h1>
-                          )}
-
-                          <p className=" text-sm lg:text-lg font-medium">
-                            {post.likes} Likes
-                          </p>
-                        </div>
-                        <div
-                          onClick={() => handleShare(post._id)}
-                          className="flex items-center gap-1 cursor-pointer"
-                        >
-                          <img className=" w-7" src={send} alt="" />
-                          <p className=" text-sm lg:text-lg font-medium">
-                            Share
-                          </p>
-                        </div>
+                      <div className="px-5 py-3 flex items-center gap-2" style={{borderTop:"1px solid var(--fb-border)"}}>
+                        {likingPosts[post._id] ? (
+                          <span className="loading loading-spinner loading-sm mx-4"></span>
+                        ) : user && post.likedBy?.includes(user.id) ? (
+                          <button type="button" onClick={() => handleUnlike(post._id)} className="fb-action fb-action-liked">
+                            <Heart fill="currentColor" /> {post.likes} Like
+                          </button>
+                        ) : (
+                          <button type="button" onClick={() => handlePostLike(post._id)} className="fb-action">
+                            <Heart /> {post.likes} Like
+                          </button>
+                        )}
+                        <Link to={`/post-details/${post._id}`} className="fb-action">
+                          <MessageCircle /> Comment
+                        </Link>
+                        <button type="button" onClick={() => handleShare(post._id)} className="fb-action ml-auto">
+                          <Share2 /> Share
+                        </button>
                       </div>
                     </div>
                   );

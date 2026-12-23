@@ -53,6 +53,7 @@ import socialRes from "../../assets/social-worker.png"
 import jobs from "../../assets/job-search.png"
 import { RiUserCommunityFill } from "react-icons/ri";
 import AppPromoHeader from "../AppPromoHeader/AppPromoHeader";
+import { Home, UserPlus, Plus, MessageCircle, Bell, MessagesSquare, Store, GraduationCap, FileText, Search, Menu, Users } from "lucide-react";
 
 const Navbar = () => {
   const { user, loading, refetch } = useUser();
@@ -433,12 +434,12 @@ const Navbar = () => {
           </a>
         </div>
         <div className=" flex flex-row items-center gap-5">
-          <Link to={"/community"} className=" text-2xl">
-            <RiUserCommunityFill />
+          <Link to={"/community"} className="fb-icon-btn">
+            <Users />
           </Link>
-          <Link to={"/chats"} className=" relative text-2xl">
+          <Link to={"/chats"} className="fb-icon-btn relative">
             <p>
-              <BsFillChatSquareTextFill />
+              <MessagesSquare />
             </p>
             {messageCount > 0 && (
               <p className="  absolute top-[-10px] right-[-5px] text-xs text-center px-[2px] p-[1px] bg-red-500 text-white rounded-full min-w-[18px]">
@@ -769,7 +770,7 @@ const Navbar = () => {
 
       {/* Main Navbar */}
       <div
-        className={`navbar bg-gray-50  p-0 transition-transform duration-300 border-b-2  ${window.innerWidth <= 768 ? (showNav ? "" : "opacity-0 ") : ""
+        className={`navbar fb-nav-glass p-0 transition-transform duration-300  ${window.innerWidth <= 768 ? (showNav ? "" : "opacity-0 ") : ""
           }`}
       >
         <div className="w-full lg:navbar-start">
@@ -781,14 +782,14 @@ const Navbar = () => {
                 onClick={toggleMobileMenu}
                 className="btn btn-ghost px-0 pl-4 m-0"
               >
-                <HiOutlineMenu className="text-[32px]" />
+                <Menu size={24} />
               </button>
             </li>
             <li className=" ">
               <details className="dropdown w-full">
                 <summary className="btn p-0 m-0 border-none shadow-none bg-transparent">
-                  <a className=" text-3xl lg:text-4xl">
-                    <HiDocumentSearch />
+                  <a className="fb-icon-btn">
+                    <Search size={22} />
                   </a>
                 </summary>
                 <ul className=" absolute top-15 right-14 w-full">
@@ -822,19 +823,19 @@ const Navbar = () => {
             <li className=" ml-[-10px]">
               <Link
                 to={"/marketplace"}
-                className=" text-3xl lg:text-4xl"
+                className="fb-icon-btn"
               >
-                <FaShop />
+                <Store />
               </Link>
             </li>
             <Link to={"/e-learning"}>
-              <a className=" text-3xl lg:text-4xl">
-                <FaUserGraduate />
+              <a className="fb-icon-btn">
+                <GraduationCap />
               </a>
             </Link>
             <li className=" ">
-              <Link to={"/pdf-book"} className=" text-3xl lg:text-4xl">
-                <MdPictureAsPdf />
+              <Link to={"/pdf-book"} className="fb-icon-btn">
+                <FileText />
               </Link>
             </li>
           </ul>
@@ -842,16 +843,16 @@ const Navbar = () => {
             <a href="/">
               <img
                 src={logoWp}
-                className=" w-[180px]"
+                className=" w-[150px]"
                 alt=""
               />
             </a>
             <div className="max-w-md mx-auto">
               <form
                 onSubmit={handleSearch}
-                className="relative flex items-center w-full h-12 rounded-lg shadow-lg bg-white overflow-hidden"
+                className="fb-search"
               >
-                <div className="absolute left-3 text-gray-400">
+                <div style={{color:"var(--fb-text-2)"}}>
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     className="h-5 w-5"
@@ -868,7 +869,7 @@ const Navbar = () => {
                   </svg>
                 </div>
                 <input
-                  className="peer h-full w-full outline-none text-sm text-gray-700 pl-10 pr-20 focus:ring-2 focus:ring-blue-300"
+                  className="peer"
                   type="text"
                   id="search"
                   placeholder="Search books, people, opinions..."
@@ -880,7 +881,7 @@ const Navbar = () => {
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-12 text-gray-400 hover:text-gray-600"
+                    className="text-gray-400 hover:text-gray-600"
                   >
                     <HiX className="h-5 w-5" />
                   </button>
@@ -888,7 +889,7 @@ const Navbar = () => {
                 <button
                   type="submit"
                   disabled={isLoading || !searchQuery.trim()}
-                  className="absolute right-0 grid place-items-center h-full w-12 text-white bg-blue-500 hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="grid place-items-center w-8 h-8 rounded-full disabled:opacity-50" style={{color:"var(--fb-primary)"}}
                 >
                   {isLoading ? (
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
@@ -914,33 +915,33 @@ const Navbar = () => {
           </div>
         </div>
         <div className="lg:navbar-center hidden lg:flex">
-          <ul className="menu menu-horizontal space-x-14">
+          <ul className="flex items-center gap-2">
             <li className=" ">
               <NavLink
                 className={({ isActive, isPending }) =>
                   isActive
-                    ? "bg-gray-300 text-4xl"
+                    ? "fb-icon-btn fb-icon-btn-active"
                     : isPending
                       ? "pending"
-                      : "font-bold text-4xl"
+                      : "fb-icon-btn"
                 }
                 to={"/"}
               >
-                <HiHome />
+                <Home />
               </NavLink>
             </li>
             <li className=" ">
               <NavLink
                 className={({ isActive, isPending }) =>
                   isActive
-                    ? " text-4xl"
+                    ? "fb-icon-btn fb-icon-btn-active"
                     : isPending
                       ? "pending"
-                      : "font-bold text-4xl"
+                      : "fb-icon-btn"
                 }
                 to={"/peoples"}
               >
-                <HiUserAdd />
+                <UserPlus />
               </NavLink>
             </li>
             <li className="make-post">
@@ -949,8 +950,8 @@ const Navbar = () => {
                 onClick={toggleDropdown}
                 className={
                   isOpen
-                    ? "font-bold text-4xl bg-gray-200 shadow-lg"
-                    : "font-bold text-4xl"
+                    ? "fb-icon-btn fb-icon-btn-active"
+                    : "fb-icon-btn"
                 }
               >
                 <div>
@@ -958,7 +959,7 @@ const Navbar = () => {
                     className={`${isOpen ? "rotate-45" : "rotate-0"
                       } transition-all`}
                   >
-                    <FaPlusCircle />
+                    <Plus />
                   </p>
                 </div>
               </div>
@@ -1058,28 +1059,28 @@ const Navbar = () => {
               <NavLink
                 className={({ isActive, isPending }) =>
                   isActive
-                    ? "bg-gray-300 text-4xl"
+                    ? "fb-icon-btn fb-icon-btn-active"
                     : isPending
                       ? "pending"
-                      : "font-bold text-4xl"
+                      : "fb-icon-btn"
                 }
                 to={"/public-opinion"}
               >
-                <FaRegComment />
+                <MessageCircle />
               </NavLink>
             </li>
             <li className="relative">
               <NavLink
                 className={({ isActive, isPending }) =>
                   isActive
-                    ? "bg-gray-300 text-4xl"
+                    ? "fb-icon-btn fb-icon-btn-active"
                     : isPending
                       ? "pending"
-                      : "font-bold text-4xl"
+                      : "fb-icon-btn"
                 }
                 to="/notifications"
               >
-                <IoNotificationsSharp />
+                <Bell />
                 {notificationCount > 0 && (
                   <span className="absolute top-[-5px] right-[-5px] bg-red-500 text-white text-xs font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
                     {notificationCount > 99 ? '99+' : notificationCount}
@@ -1090,21 +1091,21 @@ const Navbar = () => {
           </ul>
         </div>
         <div className="lg:navbar-end hidden lg:block">
-          <ul className="flex flex-row gap-8 justify-end py-2 px-3 rounded-lg mr-5 items-center">
+          <ul className="flex flex-row gap-2 justify-end py-2 px-3 mr-5 items-center">
             <li className="relative ml-[-10px]">
               <NavLink
                 to={"/chats"}
                 className={({ isActive, isPending }) =>
                   isActive
-                    ? "bg-gray-300 text-4xl"
+                    ? "fb-icon-btn fb-icon-btn-active"
                     : isPending
                       ? "pending"
-                      : "font-bold text-4xl"
+                      : "fb-icon-btn"
                 }
                 data-tooltip-id="my-tooltip"
                 data-tooltip-content="Messages"
               >
-                <BsFillChatSquareTextFill />
+                <MessagesSquare />
                 {messageCount > 0 && (
                   <span className="absolute top-[-5px] right-[-5px] bg-red-500 text-white text-xs font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
                     {messageCount > 99 ? '99+' : messageCount}
@@ -1117,15 +1118,15 @@ const Navbar = () => {
                 to={"/marketplace"}
                 className={({ isActive, isPending }) =>
                   isActive
-                    ? "bg-gray-300 text-4xl"
+                    ? "fb-icon-btn fb-icon-btn-active"
                     : isPending
                       ? "pending"
-                      : "font-bold text-4xl"
+                      : "fb-icon-btn"
                 }
                 data-tooltip-id="my-tooltip"
                 data-tooltip-content="Market"
               >
-                <FaShop />
+                <Store />
               </NavLink>
             </li>
             <li className=" ">
@@ -1133,15 +1134,15 @@ const Navbar = () => {
                 to={"/e-learning"}
                 className={({ isActive, isPending }) =>
                   isActive
-                    ? "bg-gray-300 text-4xl"
+                    ? "fb-icon-btn fb-icon-btn-active"
                     : isPending
                       ? "pending"
-                      : "font-bold text-4xl"
+                      : "fb-icon-btn"
                 }
                 data-tooltip-id="my-tooltip"
                 data-tooltip-content="E-Learning"
               >
-                <FaUserGraduate />
+                <GraduationCap />
               </NavLink>
             </li>
             <li className=" ">
@@ -1149,15 +1150,15 @@ const Navbar = () => {
                 to={"/pdf-book"}
                 className={({ isActive, isPending }) =>
                   isActive
-                    ? "bg-gray-300 text-4xl"
+                    ? "fb-icon-btn fb-icon-btn-active"
                     : isPending
                       ? "pending"
-                      : "font-bold text-4xl"
+                      : "fb-icon-btn"
                 }
                 data-tooltip-id="my-tooltip"
                 data-tooltip-content="PDF Book"
               >
-                <MdPictureAsPdf />
+                <FileText />
               </NavLink>
             </li>
           </ul>

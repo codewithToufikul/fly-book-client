@@ -1,4 +1,4 @@
-import { IoSearchOutline } from "react-icons/io5";
+import { Search } from "lucide-react";
 import useAllFriends from "../../Hooks/useAllFriends";
 import { Link } from "react-router";
 import { useEffect, useState } from "react";
@@ -34,41 +34,32 @@ const HomeLeft = () => {
   }, [socket]);
 
   return (
-    <div className=" flex sticky top-[110px] z-40 ">
-      <div className=" w-1/2"></div>
-      <div className="w-1/2">
-        <div className=" border-b-2 pb-2 w-full flex justify-between items-center pr-3">
-          <h1 className=" text-2xl font-medium">Your Friends</h1>
-          <h2 className=" text-2xl">
-            <IoSearchOutline />
-          </h2>
+    <div className="sticky top-[92px] z-40">
+      <div className="fb-glass p-4">
+        <div className="flex justify-between items-center px-2 pb-3 mb-2" style={{ borderBottom: "1px solid var(--fb-border)" }}>
+          <h1 className="text-[15px] font-bold">Your Friends</h1>
+          <Search size={17} style={{ color: "var(--fb-text-2)" }} />
         </div>
-        <div>
-          <ul className=" space-y-3 mt-4 px-2">
-            {allFriends.map(
-              user =>
-              (
-                <li key={user}>
-                  <Link to={`/profile/${user._id}`} className=" flex items-center space-x-2 hover:bg-gray-200 rounded-md cursor-pointer">
-                    <div className="relative w-[50px] h-[50px] p-1 rounded-full">
-                      <img
-                        className=" w-full h-full object-cover rounded-full"
-                        src={user.profileImage}
-                        alt=""
-                      />
-                      {onlineUsers.has(user._id) || user.isOnline ? (
-                        <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
-                      ) : (
-                        <div className="absolute bottom-0 right-0 w-3 h-3 bg-gray-400 rounded-full border-2 border-white"></div>
-                      )}
-                    </div>
-                    <h2 className=" text-xl font-medium"> {user.name}</h2>
-                  </Link>
-                </li>
-              )
-            )}
-          </ul>
-        </div>
+        <ul className="space-y-1">
+          {allFriends.map((user) => {
+            const online = onlineUsers.has(user._id) || user.isOnline;
+            return (
+              <li key={user._id}>
+                <Link to={`/profile/${user._id}`} className="fb-friend">
+                  <span className="relative shrink-0">
+                    <img className="w-10 h-10 object-cover rounded-full" src={user.profileImage} alt="" />
+                    <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white ${online ? "bg-green-500" : "bg-gray-400"}`} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold truncate">{user.name}</span>
+                    <span className="block text-xs" style={{ color: "var(--fb-text-2)" }}>{online ? "Online now" : "Offline"}</span>
+                  </span>
+                  {online && <span className="w-2 h-2 rounded-full bg-green-500 shrink-0" />}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </div>
   );
