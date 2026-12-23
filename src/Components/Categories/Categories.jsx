@@ -16,7 +16,7 @@ const Categories = () => {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col min-h-screen justify-center lg:hidden items-center">
+      <div className="hidden">
         <span className="loading loading-dots loading-lg"></span>
       </div>
     );
@@ -54,7 +54,7 @@ const Categories = () => {
   ];
 
   return (
-    <div className="max-h-[calc(100vh-110px)] sticky top-[92px] z-40 overflow-y-auto hidden lg:block">
+    <div className="max-h-[calc(100vh-96px)] sticky top-[84px] z-40 overflow-y-auto hidden lg:block">
       <div className="fb-glass p-4">
         {user ? (
           <Link to={"/my-profile"} className="flex items-center gap-3 px-2 pb-4 mb-3" style={{ borderBottom: "1px solid var(--fb-border)" }}>

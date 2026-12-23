@@ -592,8 +592,8 @@ const Home = () => {
   return (
     <div className="fb-home">
       <Navbar />
-      <div className="w-full max-w-[1400px] mx-auto lg:grid lg:grid-cols-[300px_minmax(0,1fr)_320px] gap-5 mt-5 px-3 lg:px-5">
-        <div>
+      <div className="w-full max-w-[1400px] mx-auto lg:grid lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_320px] gap-5 mt-5 px-3 lg:px-5">
+        <div className="hidden lg:block min-w-0">
           <Suspense
             fallback={
               <div className="flex justify-center items-center">
@@ -604,7 +604,7 @@ const Home = () => {
             <Categories />
           </Suspense>
         </div>
-        <div className="space-y-5 mt-10 lg:mt-0 w-full max-w-[680px] mx-auto">
+        <div className="space-y-5 w-full max-w-[680px] mx-auto min-w-0">
           <div className="fb-glass p-4 hidden lg:block">
             <div className="flex items-center gap-3">
               {user?.profileImage ? (
@@ -618,14 +618,14 @@ const Home = () => {
                 কিছু লিখুন{user?.name ? `, ${user.name.split(" ")[0]}` : ""}...
               </Link>
             </div>
-            <div className="flex gap-2 mt-3">
+            <div className="flex flex-wrap gap-2 mt-3">
               <Link to="/public-opinion" className="fb-chip inline-flex items-center gap-2 text-sm"><ImageIcon size={16} /> Photo</Link>
               <Link to="/my-library" className="fb-chip inline-flex items-center gap-2 text-sm"><BookOpen size={16} /> Book</Link>
               <Link to="/public-opinion" className="fb-chip inline-flex items-center gap-2 text-sm"><PenLine size={16} /> Opinion</Link>
             </div>
           </div>
           <nav
-            className="fb-glass sticky z-20 top-[76px] lg:top-[84px]"
+            className="fb-glass sticky z-20 top-[124px] lg:top-[80px]"
           >
             <div className="p-3">
               <div className="overflow-x-auto w-full">
@@ -903,7 +903,7 @@ const Home = () => {
             )}
           </div>
         </div>
-        <div className="hidden lg:block">
+        <div className="hidden xl:block min-w-0">
           <Suspense
             fallback={
               <div className="flex justify-center items-center">

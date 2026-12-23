@@ -34,7 +34,7 @@ const HomeLeft = () => {
   }, [socket]);
 
   return (
-    <div className="sticky top-[92px] z-40">
+    <div className="sticky top-[84px] z-40 max-h-[calc(100vh-96px)] overflow-y-auto">
       <div className="fb-glass p-4">
         <div className="flex justify-between items-center px-2 pb-3 mb-2" style={{ borderBottom: "1px solid var(--fb-border)" }}>
           <h1 className="text-[15px] font-bold">Your Friends</h1>

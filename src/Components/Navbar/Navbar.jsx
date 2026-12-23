@@ -424,8 +424,9 @@ const Navbar = () => {
   };
 
   return (
-    <div className="fb-nav-glass sticky top-0 z-50">
+    <>
       <AppPromoHeader />
+      <div className="fb-nav-glass sticky top-0 z-50">
       {/* Mobile Header */}
       <div className="fb-nav-glass py-3 pl-3 pr-3 lg:p-0 lg:hidden flex justify-between items-center relative">
         <div className="">
@@ -770,10 +771,10 @@ const Navbar = () => {
 
       {/* Main Navbar */}
       <div
-        className={`navbar fb-nav-glass p-0 transition-transform duration-300  ${window.innerWidth <= 768 ? (showNav ? "" : "opacity-0 ") : ""
+        className={`fb-nav-glass flex items-center justify-between w-full lg:h-[68px] lg:px-4 transition-transform duration-300  ${window.innerWidth <= 768 ? (showNav ? "" : "opacity-0 ") : ""
           }`}
       >
-        <div className="w-full lg:navbar-start">
+        <div className="w-full lg:w-auto lg:shrink-0">
           <ul
             className={`flex w-full flex-row mr-3 z-10 justify-between items-center lg:hidden `}
           >
@@ -914,7 +915,7 @@ const Navbar = () => {
             </div>
           </div>
         </div>
-        <div className="lg:navbar-center hidden lg:flex">
+        <div className="hidden lg:flex flex-1 justify-center">
           <ul className="flex items-center gap-2">
             <li className=" ">
               <NavLink
@@ -1090,7 +1091,7 @@ const Navbar = () => {
             </li>
           </ul>
         </div>
-        <div className="lg:navbar-end hidden lg:block">
+        <div className="hidden lg:block lg:shrink-0">
           <ul className="flex flex-row gap-2 justify-end py-2 px-3 mr-5 items-center">
             <li className="relative ml-[-10px]">
               <NavLink
@@ -1165,7 +1166,8 @@ const Navbar = () => {
         </div>
       </div>
       <Tooltip id="my-tooltip" />
-    </div>
+      </div>
+    </>
   );
 };
 
