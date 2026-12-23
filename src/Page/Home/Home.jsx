@@ -591,6 +591,9 @@ const Home = () => {
 
   return (
     <div className="fb-home">
+      <div className="fb-ambient fb-ambient-a" aria-hidden="true" />
+      <div className="fb-ambient fb-ambient-b" aria-hidden="true" />
+      <div className="fb-ambient fb-ambient-c" aria-hidden="true" />
       <Navbar />
       <div className="w-full max-w-[1400px] mx-auto lg:grid lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_320px] gap-5 mt-5 px-3 lg:px-5">
         <div className="hidden lg:block min-w-0">

@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { FaRegHeart } from "react-icons/fa";
 import useUser from "../../Hooks/useUser";
 import Swal from "sweetalert2";
+import FlyBookLoading from "../../Components/FlyBookLoading";
 
 const AllOpinionAdmin = () => {
   const { user, loading: userLoading, } = useUser();
@@ -24,12 +25,7 @@ const AllOpinionAdmin = () => {
   });
   if (isLoading || userLoading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="relative">
-          <div className="h-24 w-24 rounded-full border-t-8 border-b-8 border-gray-200"></div>
-          <div className="absolute top-0 left-0 h-24 w-24 rounded-full border-t-8 border-b-8 border-blue-500 animate-spin"></div>
-        </div>
-      </div>
+      <FlyBookLoading />
     );
   }
   const handleRemovePost = async (postId) => {

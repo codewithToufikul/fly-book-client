@@ -9,6 +9,7 @@ import { FaCodePullRequest } from "react-icons/fa6";
 import toast from "react-hot-toast";
 import imageCompression from "browser-image-compression";
 import { uploadToS3 } from "../../utils/s3Upload";
+import FlyBookLoading from "../FlyBookLoading";
 
 const MyOnindoLibrary = () => {
   const { user, loading } = useUser();
@@ -24,12 +25,7 @@ const MyOnindoLibrary = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="relative">
-          <div className="h-24 w-24 rounded-full border-t-8 border-b-8 border-gray-200"></div>
-          <div className="absolute top-0 left-0 h-24 w-24 rounded-full border-t-8 border-b-8 border-blue-500 animate-spin"></div>
-        </div>
-      </div>
+      <FlyBookLoading />
     );
   }
 

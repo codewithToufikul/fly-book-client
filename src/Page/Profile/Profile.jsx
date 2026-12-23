@@ -31,6 +31,7 @@ import { useSocket } from "../../contexts/SocketContext";
 import Swal from "sweetalert2";
 import { MdOutlineEdit } from "react-icons/md";
 import useChannels from "../../Hooks/useChannels";
+import FlyBookLoading from "../../Components/FlyBookLoading";
 
 const Profile = () => {
   const { user, loading: userLoading, refetch } = useUser();
@@ -514,12 +515,7 @@ const Profile = () => {
 
   if (userLoading || postLoading || isLoading || channelsLoading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="relative">
-          <div className="h-24 w-24 rounded-full border-t-8 border-b-8 border-gray-200"></div>
-          <div className="absolute top-0 left-0 h-24 w-24 rounded-full border-t-8 border-b-8 border-blue-500 animate-spin"></div>
-        </div>
-      </div>
+      <FlyBookLoading />
     );
   }
 

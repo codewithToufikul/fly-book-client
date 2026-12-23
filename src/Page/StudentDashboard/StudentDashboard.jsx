@@ -22,6 +22,7 @@ import Navbar from '../../Components/Navbar/Navbar';
 import DownNav from '../../Components/DownNav/DownNav';
 import usePublicAxios from '../../Hooks/usePublicAxios';
 import toast from 'react-hot-toast';
+import FlyBookLoading from '../../Components/FlyBookLoading';
 
 function StudentDashboard() {
   const { courseId } = useParams();
@@ -104,12 +105,7 @@ function StudentDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-blue-50">
-        <div className="relative">
-          <div className="h-24 w-24 rounded-full border-t-8 border-b-8 border-gray-200"></div>
-          <div className="absolute top-0 left-0 h-24 w-24 rounded-full border-t-8 border-b-8 border-blue-500 animate-spin"></div>
-        </div>
-      </div>
+      <FlyBookLoading />
     );
   }
 

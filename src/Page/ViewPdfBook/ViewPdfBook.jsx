@@ -8,6 +8,7 @@ import AdsterraNativeBanner from "../../Components/AdsterraNativeBanner";
 import AdsterraMobile320x50 from "../../Components/AdsterraMobile320x50";
 import AdsterraBanner300 from "../../Components/AdsterraBanner300";
 import Adsterra160x300 from "../../Components/Adsterra160x300";
+import FlyBookLoading from "../../Components/FlyBookLoading";
 
 const ViewPdfBook = () => {
   const { pdfBooks, refetch, isLoading, isError, error } = useAllPdfBook();
@@ -16,12 +17,7 @@ const ViewPdfBook = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="relative">
-          <div className="h-24 w-24 rounded-full border-t-8 border-b-8 border-gray-200"></div>
-          <div className="absolute top-0 left-0 h-24 w-24 rounded-full border-t-8 border-b-8 border-blue-500 animate-spin"></div>
-        </div>
-      </div>
+      <FlyBookLoading />
     );
   }
   const book = pdfBooks.find((bookI) => bookI._id == id);

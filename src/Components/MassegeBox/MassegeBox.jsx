@@ -18,6 +18,7 @@ import { HiOutlineDotsHorizontal } from "react-icons/hi";
 import { MdDeleteForever } from "react-icons/md";
 import { AiOutlineFilePdf } from "react-icons/ai";
 import { BsFileEarmarkPdf } from 'react-icons/bs';
+import FlyBookLoading from "../FlyBookLoading";
 
 const MassegeBox = () => {
   const { userId } = useParams();
@@ -277,22 +278,12 @@ const MassegeBox = () => {
 
   if (peopleLoading || userLoading || isLoading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="relative">
-          <div className="h-24 w-24 rounded-full border-t-8 border-b-8 border-gray-200"></div>
-          <div className="absolute top-0 left-0 h-24 w-24 rounded-full border-t-8 border-b-8 border-blue-500 animate-spin"></div>
-        </div>
-      </div>
+      <FlyBookLoading />
     );
   }
   if (!isUserFound || !userW) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="relative">
-          <div className="h-24 w-24 rounded-full border-t-8 border-b-8 border-gray-200"></div>
-          <div className="absolute top-0 left-0 h-24 w-24 rounded-full border-t-8 border-b-8 border-blue-500 animate-spin"></div>
-        </div>
-      </div>
+      <FlyBookLoading />
     );
   }
 
