@@ -78,6 +78,6 @@ body{background:var(--fb-bg);color:var(--fb-text)}
 .fb-progress i{display:block;height:100%;width:40%;border-radius:99px;background:var(--fb-sky);
   animation:fb-slide 1.2s ease-in-out infinite alternate}
 @keyframes fb-slide{from{transform:translateX(-30%)}to{transform:translateX(190%)}}
-.fb-logo-dark{display:none}
+.fb-logo-dark{display:none;filter:brightness(0) invert(1)}
 .dark .fb-logo-light,[data-theme="dark"] .fb-logo-light{display:none}
 .dark .fb-logo-dark,[data-theme="dark"] .fb-logo-dark{display:block}

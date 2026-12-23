@@ -16,7 +16,6 @@ import usePublicAxios from "../../Hooks/usePublicAxios";
 import toast from "react-hot-toast";
 import { Link } from "react-router";
 import logoFlybook from "../../assets/logo.png";
-import logoFlybookWhite from "../../assets/logo-white.png";
 import useCategories from "../../Hooks/useCategories";
 import Linkify from "react-linkify";
 import { franc } from "franc-min";
@@ -463,7 +462,7 @@ const Home = () => {
         </div>
         <div className="relative z-10 flex flex-col items-center">
           <img className="fb-logo-light w-[240px] lg:w-[320px]" src={logoFlybook} alt="FlyBook" />
-          <img className="fb-logo-dark w-[240px] lg:w-[320px]" src={logoFlybookWhite} alt="FlyBook" />
+          <img className="fb-logo-dark w-[240px] lg:w-[320px]" src={logoFlybook} alt="FlyBook" />
           <p className="mt-4 text-[11px] lg:text-xs font-semibold tracking-[0.35em]" style={{ color: "var(--fb-text-2)" }}>
             READ · LEARN · FLY
           </p>
