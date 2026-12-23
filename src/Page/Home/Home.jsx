@@ -15,7 +15,8 @@ import useUser from "../../Hooks/useUser";
 import usePublicAxios from "../../Hooks/usePublicAxios";
 import toast from "react-hot-toast";
 import { Link } from "react-router";
-import loadingLogo from "../../assets/load.webp";
+import logoFlybook from "../../assets/logo.png";
+import logoFlybookWhite from "../../assets/logo-white.png";
 import useCategories from "../../Hooks/useCategories";
 import Linkify from "react-linkify";
 import { franc } from "franc-min";
@@ -451,11 +452,24 @@ const Home = () => {
 
   if (isLoading && !splashTimedOut) {
     return (
-      <div className="flex flex-col min-h-screen justify-center items-center">
-        <div className="w-[100px] lg:w-[200px]">
-          <img className="w-full" src={loadingLogo} alt="" />
+      <div className="fb-splash flex flex-col min-h-screen justify-center items-center px-6">
+        <div className="blob blob-a" />
+        <div className="blob blob-b" />
+        <div className="fb-skeleton hidden lg:block" style={{ top: "18%", left: "6%" }}>
+          <i style={{ width: "55%" }} /><i style={{ width: "85%" }} /><i style={{ width: "70%", marginBottom: 0 }} />
         </div>
-        <span className="loading loading-dots loading-lg"></span>
+        <div className="fb-skeleton hidden lg:block" style={{ bottom: "16%", right: "6%" }}>
+          <i style={{ width: "60%" }} /><i style={{ width: "80%" }} /><i style={{ width: "65%", marginBottom: 0 }} />
+        </div>
+        <div className="relative z-10 flex flex-col items-center">
+          <img className="fb-logo-light w-[240px] lg:w-[320px]" src={logoFlybook} alt="FlyBook" />
+          <img className="fb-logo-dark w-[240px] lg:w-[320px]" src={logoFlybookWhite} alt="FlyBook" />
+          <p className="mt-4 text-[11px] lg:text-xs font-semibold tracking-[0.35em]" style={{ color: "var(--fb-text-2)" }}>
+            READ · LEARN · FLY
+          </p>
+          <div className="fb-progress mt-10"><i /></div>
+          <p className="mt-4 text-sm" style={{ color: "var(--fb-text-2)" }}>Loading your feed…</p>
+        </div>
       </div>
     );
   }
@@ -579,7 +593,7 @@ const Home = () => {
   };
 
   return (
-    <div>
+    <div className="fb-home">
       <Navbar />
       <div className="w-full lg:grid lg:grid-cols-3 mt-5 px-3">
         <div>
@@ -595,7 +609,7 @@ const Home = () => {
         </div>
         <div className="space-y-5 mt-10 lg:mt-5">
           <nav
-            className={`bg-gray-50 fixed w-full lg:w-[650px] z-20 top-[115px] lg:top-[65px] left-1/2 transform -translate-x-1/2 border-b border-gray-200 transition-transform duration-300 ${showNav ? "translate-y-0" : "-translate-y-full  top-[50px]"
+            className={`fb-nav-glass fixed w-full lg:w-[650px] z-20 top-[115px] lg:top-[65px] left-1/2 transform -translate-x-1/2 border-b border-gray-200 transition-transform duration-300 ${showNav ? "translate-y-0" : "-translate-y-full  top-[50px]"
               }`}
           >
             <div className="p-4 flex justify-center">
@@ -605,10 +619,7 @@ const Home = () => {
                     <li key={category._id}>
                       <button
                         onClick={() => setActiveCategory(category.category)}
-                        className={`${activeCategory === category.category
-                          ? "text-blue-700"
-                          : "text-gray-900"
-                          } rounded hover:text-blue-700`}
+                        className={`fb-chip ${activeCategory === category.category ? "fb-chip-active" : ""}`}
                       >
                         {category.category}
                       </button>
@@ -617,7 +628,7 @@ const Home = () => {
                   <li>
                     <Link
                       to={"/thesis"}
-                      className=" text-gray-900 rounded hover:text-blue-700 font-semibold"
+                      className="fb-chip"
                     >
                       Research Articles
                     </Link>
@@ -625,7 +636,7 @@ const Home = () => {
                   <li>
                     <Link
                       to={"/free-ai"}
-                      className=" text-gray-900 rounded hover:text-blue-700 font-semibold"
+                      className="fb-chip"
                     >
                       Free Ai
                     </Link>
@@ -648,7 +659,7 @@ const Home = () => {
                 </p>
                 <button
                   onClick={() => refetch()}
-                  className="mt-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-800 px-6 py-2"
+                  className="mt-4 px-6 py-2 text-white rounded-xl font-semibold" style={{ background: "var(--fb-primary)" }}
                 >
                   Retry
                 </button>
@@ -703,7 +714,7 @@ const Home = () => {
                           ? lastPostElementRef
                           : null
                       }
-                      className="card bg-gray-50 shadow-sm border-b-4 border-b-blue-200 border-t-2 rounded-md"
+                      className="card fb-glass"
                     >
                       <div className="card-body p-4">
                         <h2 className="card-title text-xl lg:text-3xl">

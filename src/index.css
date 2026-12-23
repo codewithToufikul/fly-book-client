@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,7 +6,7 @@
 
 
 *{
-    font-family: "Poppins", serif;
+    font-family: "Plus Jakarta Sans", "Hind Siliguri", "Poppins", sans-serif;
     /* Allow text selection by default */
     -webkit-user-select: text;
     -moz-user-select: text;
@@ -41,3 +41,43 @@ svg,
 .animate-fadeIn {
   animation: fadeIn 0.3s ease-out;
 }
+/* ===== FlyBook Direction B design tokens (light + dark) ===== */
+:root{
+  --fb-primary:#1450B4; --fb-sky:#38BDF8; --fb-ink:#0F1B2D;
+  --fb-bg:#F6F9FF; --fb-card:rgba(255,255,255,.82); --fb-border:#E3EAF5;
+  --fb-text:#0F1B2D; --fb-text-2:#5B6B82; --fb-chip:#EAF1FC;
+  --fb-shadow:0 8px 28px rgba(20,80,180,.08);
+  --fb-blob:#DCEBFD; --fb-blob-2:#E1F3FE;
+}
+.dark,[data-theme="dark"]{
+  --fb-primary:#2E6BD8; --fb-sky:#38BDF8; --fb-ink:#0B1424;
+  --fb-bg:#0B1424; --fb-card:rgba(255,255,255,.06); --fb-border:rgba(255,255,255,.10);
+  --fb-text:#F2F6FC; --fb-text-2:#93A5BE; --fb-chip:rgba(255,255,255,.08);
+  --fb-shadow:0 8px 28px rgba(0,0,0,.35);
+  --fb-blob:#12233F; --fb-blob-2:#0E2A3D;
+}
+body{background:var(--fb-bg);color:var(--fb-text)}
+.fb-home{background:var(--fb-bg);color:var(--fb-text);min-height:100vh;position:relative}
+.fb-glass{background:var(--fb-card);border:1px solid var(--fb-border);border-radius:16px;
+  box-shadow:var(--fb-shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.fb-chip{background:var(--fb-chip);color:var(--fb-text);border:1px solid var(--fb-border);
+  border-radius:999px;padding:6px 14px;font-weight:600;transition:all .2s}
+.fb-chip:hover{color:var(--fb-primary)}
+.fb-chip-active{background:var(--fb-primary)!important;color:#fff!important;border-color:var(--fb-primary)}
+.fb-nav-glass{background:var(--fb-card);border-bottom:1px solid var(--fb-border);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+/* Loading / splash */
+.fb-splash{position:relative;overflow:hidden;background:var(--fb-bg);color:var(--fb-text)}
+.fb-splash .blob{position:absolute;border-radius:9999px;pointer-events:none}
+.fb-splash .blob-a{width:520px;height:520px;background:var(--fb-blob);top:-220px;left:-160px}
+.fb-splash .blob-b{width:420px;height:420px;background:var(--fb-blob-2);bottom:-200px;right:-120px}
+.fb-skeleton{position:absolute;width:280px;padding:22px;border-radius:16px;background:var(--fb-card);
+  border:1px solid var(--fb-border);box-shadow:var(--fb-shadow);backdrop-filter:blur(14px)}
+.fb-skeleton i{display:block;height:12px;border-radius:99px;background:var(--fb-chip);margin-bottom:14px}
+.fb-progress{width:260px;height:5px;border-radius:99px;background:var(--fb-chip);overflow:hidden}
+.fb-progress i{display:block;height:100%;width:40%;border-radius:99px;background:var(--fb-sky);
+  animation:fb-slide 1.2s ease-in-out infinite alternate}
+@keyframes fb-slide{from{transform:translateX(-30%)}to{transform:translateX(190%)}}
+.fb-logo-dark{display:none}
+.dark .fb-logo-light,[data-theme="dark"] .fb-logo-light{display:none}
+.dark .fb-logo-dark,[data-theme="dark"] .fb-logo-dark{display:block}

@@ -43,7 +43,7 @@ import { IoIosSearch } from "react-icons/io";
 import { BsFillChatSquareTextFill } from "react-icons/bs";
 import { useSocket } from "../../contexts/SocketContext";
 import { useQueryClient } from "@tanstack/react-query";
-import logoWp from "../../assets/load.webp";
+import logoWp from "../../assets/logo.png";
 import { FcOrganization } from "react-icons/fc";
 import about from "../../assets/information.png";
 import disclaimer from "../../assets/disclaimer.png";
@@ -423,10 +423,10 @@ const Navbar = () => {
   };
 
   return (
-    <div className={` bg-none md:bg-gray-50  sticky top-0 z-50 `}>
+    <div className="fb-nav-glass sticky top-0 z-50">
       <AppPromoHeader />
       {/* Mobile Header */}
-      <div className=" bg-gray-50 py-3 pl-3 pr-3 lg:p-0 lg:hidden flex justify-between items-center relative">
+      <div className="fb-nav-glass py-3 pl-3 pr-3 lg:p-0 lg:hidden flex justify-between items-center relative">
         <div className="">
           <a href="/">
             <img src={logoWp} className=" w-[130px]" alt="" />
@@ -841,7 +841,7 @@ const Navbar = () => {
           <div className="hidden lg:flex items-center space-x-6 ml-2">
             <a href="/">
               <img
-                src="https://i.ibb.co.com/VjWkST4/logo.png"
+                src={logoWp}
                 className=" w-[180px]"
                 alt=""
               />
