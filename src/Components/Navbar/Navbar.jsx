@@ -771,10 +771,10 @@ const Navbar = () => {
 
       {/* Main Navbar */}
       <div
-        className={`fb-nav-glass flex items-center justify-between w-full lg:h-[68px] lg:px-4 transition-transform duration-300  ${window.innerWidth <= 768 ? (showNav ? "" : "opacity-0 ") : ""
+        className={`fb-nav-glass flex items-center justify-between w-full lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:h-[68px] lg:px-4 transition-transform duration-300  ${window.innerWidth <= 768 ? (showNav ? "" : "opacity-0 ") : ""
           }`}
       >
-        <div className="w-full lg:w-auto lg:shrink-0">
+        <div className="w-full min-w-0 lg:w-auto lg:justify-self-start">
           <ul
             className={`flex w-full flex-row mr-3 z-10 justify-between items-center lg:hidden `}
           >
@@ -840,11 +840,11 @@ const Navbar = () => {
               </Link>
             </li>
           </ul>
-          <div className="hidden lg:flex items-center space-x-6 ml-2">
+          <div className="hidden lg:flex items-center space-x-4 xl:space-x-6 ml-2 min-w-0">
             <a href="/">
               <img
                 src={logoWp}
-                className=" w-[150px]"
+                className="w-[128px] xl:w-[150px] shrink-0"
                 alt=""
               />
             </a>
@@ -915,7 +915,7 @@ const Navbar = () => {
             </div>
           </div>
         </div>
-        <div className="hidden lg:flex flex-1 justify-center">
+        <div className="hidden lg:flex justify-center lg:justify-self-center">
           <ul className="flex items-center gap-2">
             <li className=" ">
               <NavLink
@@ -1091,9 +1091,9 @@ const Navbar = () => {
             </li>
           </ul>
         </div>
-        <div className="hidden lg:block lg:shrink-0">
-          <ul className="flex flex-row gap-2 justify-end py-2 px-3 mr-5 items-center">
-            <li className="relative ml-[-10px]">
+        <div className="hidden lg:block lg:justify-self-end">
+          <ul className="flex flex-row gap-2 justify-end py-2 items-center">
+            <li className="relative">
               <NavLink
                 to={"/chats"}
                 className={({ isActive, isPending }) =>
@@ -1114,7 +1114,7 @@ const Navbar = () => {
                 )}
               </NavLink>
             </li>
-            <li className=" ml-[-10px]">
+            <li className=" ">
               <NavLink
                 to={"/marketplace"}
                 className={({ isActive, isPending }) =>
