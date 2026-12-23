@@ -439,9 +439,17 @@ const Home = () => {
     [dataLoading, hasMore, loading, loadMorePosts]
   );
 
-  // Only show full page loading for initial user load
-  // Allow page to render even if data is loading
-  if (isLoading) {
+  // Only show full page loading for the initial user load, and never for
+  // more than a few seconds: if the profile request hangs, render the page
+  // anyway instead of trapping visitors on the splash screen.
+  const [splashTimedOut, setSplashTimedOut] = useState(false);
+  useEffect(() => {
+    if (!isLoading) return;
+    const timer = setTimeout(() => setSplashTimedOut(true), 4000);
+    return () => clearTimeout(timer);
+  }, [isLoading]);
+
+  if (isLoading && !splashTimedOut) {
     return (
       <div className="flex flex-col min-h-screen justify-center items-center">
         <div className="w-[100px] lg:w-[200px]">
@@ -452,16 +460,11 @@ const Home = () => {
     );
   }
 
-  if (error || isError || !data) {
-    return (
-      <div className="flex flex-col min-h-screen justify-center items-center">
-        <div className="w-[100px] lg:w-[200px]">
-          <img className="w-full" src={loadingLogo} alt="" />
-        </div>
-        <span className="loading loading-dots loading-lg"></span>
-      </div>
-    );
-  }
+  // NOTE: feed/categories errors must NOT block the whole page here.
+  // The feed section below already renders its own loading / error+retry /
+  // empty states, and the category nav simply stays empty if that request
+  // fails. A full-screen splash on `error || isError || !data` trapped
+  // logged-out visitors forever whenever an API call failed.
 
   const handlePostLike = async (postId) => {
     try {
